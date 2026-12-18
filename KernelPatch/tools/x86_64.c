@@ -87,6 +87,21 @@
    after those tests; see git history on this file.  */
 #define TRAMPOLINE_SIZE 8
 
+/* Versioned metadata for a separately added PT_LOAD. It lives in the fixed
+   setup.additional[] capacity, so the serialized preset ABI does not change. */
+#define X86_NEW_LOAD_META_MAGIC "XPLOAD1"
+typedef struct
+{
+    char magic[8];
+    uint64_t original_phnum;
+    uint64_t original_flat_size;
+    uint64_t original_elf_size;
+    uint64_t original_init_size;
+    uint64_t file_offset;
+    uint64_t file_size;
+    uint64_t segment_index;
+} x86_new_load_meta_t;
+
 static const uint8_t ftrace_nop[CALL_PATCH_SIZE] = { 0x0f, 0x1f, 0x44, 0x00, 0x00 };
 static const uint8_t endbr64[4] = { 0xf3, 0x0f, 0x1e, 0xfa };
 
@@ -1043,6 +1058,7 @@ int load_x86_bzimage(const char *path, x86_bzimage_t *image)
         goto error;
     }
     tools_logi("elf_size=0x%zx\n", image->elf_size);
+    image->orig_elf_size = image->elf_size;
     if (image->elf_size > 0) {
         tools_logi("elf magic: %02x %02x %02x %02x\n",
                    image->elf[0], image->elf[1], image->elf[2], image->elf[3]);
@@ -1589,6 +1605,9 @@ int remove_x86_kpimg(x86_bzimage_t *image)
     int64_t orig_text_filesz = preset->setup.x86_orig_text_filesz;
     int64_t extended_size = preset->setup.x86_extended_size;
     int segment_index = (int)preset->setup.map_max_size;
+    x86_new_load_meta_t new_load_meta = { 0 };
+    int has_new_load = !memcmp(preset->setup.additional, X86_NEW_LOAD_META_MAGIC, sizeof(new_load_meta.magic));
+    if (has_new_load) memcpy(&new_load_meta, preset->setup.additional, sizeof(new_load_meta));
     uint64_t preset_offset_saved = preset_offset;
     if (preset->setup.kpimg_size <= 0 || preset->setup.paging_init_offset < 0 || preset->setup.map_offset < 0 ||
         blob_size > image->flat_size || extra_size > image->flat_size - blob_size ||
@@ -1607,7 +1626,48 @@ int remove_x86_kpimg(x86_bzimage_t *image)
     memcpy(header_backup, preset->setup.header_backup, HDR_BACKUP_SIZE);
     preset = NULL; /* about to be erased */
 
-    if (extended_size > 0 && orig_text_filesz > 0) {
+    if (has_new_load) {
+        Elf64_Ehdr *ehdr = (Elf64_Ehdr *)image->elf;
+        Elf64_Phdr *phdr = (Elf64_Phdr *)(image->elf + ehdr->e_phoff);
+        uint64_t index = new_load_meta.segment_index;
+        if (index != new_load_meta.original_phnum || ehdr->e_phnum != new_load_meta.original_phnum + 1 ||
+            index != (uint64_t)segment_index || index >= ehdr->e_phnum ||
+            new_load_meta.original_flat_size != payload_flat_offset ||
+            new_load_meta.original_flat_size > image->flat_size ||
+            new_load_meta.original_elf_size >= image->elf_size ||
+            new_load_meta.original_init_size > UINT32_MAX ||
+            new_load_meta.file_size < blob_size + extra_size + TRAMPOLINE_SIZE ||
+            ehdr->e_shentsize != sizeof(Elf64_Shdr)) {
+            tools_loge("x86 new-load metadata is inconsistent\n");
+            return -1;
+        }
+        uint64_t trailer = ehdr->e_shoff + (uint64_t)ehdr->e_shnum * sizeof(Elf64_Shdr);
+        uint64_t insertion = image->elf_size - new_load_meta.original_elf_size;
+        if (trailer > new_load_meta.original_elf_size || new_load_meta.file_offset < trailer ||
+            insertion != new_load_meta.file_offset - trailer + new_load_meta.file_size) {
+            tools_loge("x86 new-load insertion geometry is inconsistent\n");
+            return -1;
+        }
+        Elf64_Phdr *added = &phdr[index];
+        if (added->p_type != PT_LOAD || added->p_offset != new_load_meta.file_offset ||
+            added->p_filesz != new_load_meta.file_size || added->p_paddr < image->phys_base ||
+            added->p_paddr - image->phys_base != payload_flat_offset ||
+            new_load_meta.file_offset > image->elf_size ||
+            new_load_meta.file_size > image->elf_size - new_load_meta.file_offset) {
+            tools_loge("x86 new-load program header does not match its metadata\n");
+            return -1;
+        }
+
+        memset(image->flat + payload_flat_offset, 0, blob_size + extra_size);
+        memset(image->flat + trampoline_offset, 0, TRAMPOLINE_SIZE);
+        memmove(image->elf + trailer, image->elf + trailer + insertion,
+                new_load_meta.original_elf_size - trailer);
+        memset(added, 0, sizeof(*added));
+        ehdr->e_phnum = (uint16_t)new_load_meta.original_phnum;
+        image->flat_size = new_load_meta.original_flat_size;
+        image->elf_size = new_load_meta.original_elf_size;
+        image->orig_init_size = (uint32_t)new_load_meta.original_init_size;
+    } else if (extended_size > 0 && orig_text_filesz > 0) {
         Elf64_Ehdr *ehdr = (Elf64_Ehdr *)image->elf;
         if (segment_index >= 0 && segment_index < ehdr->e_phnum) {
             Elf64_Phdr *phdr = (Elf64_Phdr *)(image->elf + ehdr->e_phoff);
@@ -1635,8 +1695,10 @@ int remove_x86_kpimg(x86_bzimage_t *image)
     }
     memcpy(image->flat + entry_offset, header_backup, HDR_BACKUP_SIZE);
 
-    if (payload_slot_size > 0 && image->payload_start + (uint64_t)payload_slot_size <= image->bzimage_size)
+    if (payload_slot_size > 0 && image->payload_start + (uint64_t)payload_slot_size <= image->bzimage_size) {
         image->payload_size = payload_slot_size;
+        image->orig_payload_size = payload_slot_size;
+    }
 
     tools_logi("x86 kpimg removed: blob 0x%zx+0x%llx, trampoline 0x%llx, restored call site 0x%llx\n",
                preset_offset_saved, (unsigned long long)blob_size, (unsigned long long)trampoline_offset,
@@ -1670,6 +1732,11 @@ static uint32_t compute_init_size(const x86_bzimage_t *image, uint32_t kernel_al
     if (!kernel_alignment) kernel_alignment = 0x200000; /* sane default: 2 MiB */
     uint64_t need = (uint64_t)image->flat_size + X86_INIT_SIZE_SLACK;
     need = (need + kernel_alignment - 1) & ~(uint64_t)(kernel_alignment - 1);
+    /* A trailer-inserted PT_LOAD grows output_len even when its runtime flat
+       extent is smaller. The decompressor reservation must cover both. */
+    uint64_t output_need = ((uint64_t)image->elf_size + kernel_alignment - 1) &
+                           ~(uint64_t)(kernel_alignment - 1);
+    if (output_need > need) need = output_need;
     if (need > UINT32_MAX) need = UINT32_MAX;
     /* Floor at the stock reservation: the vendor already proved this amount of
        headroom is enough for this kernel, so it is always safe and sometimes
@@ -1749,6 +1816,44 @@ static size_t zero_x86_btf(x86_bzimage_t *image)
         memset(image->flat + btf_flat, 0, shdr[i].sh_size);
         return shdr[i].sh_size;
     }
+    return 0;
+}
+
+/* The compressed boot code carries linked input_len/output_len values in its
+   protected-mode suffix. They are separate from the bzImage setup header and
+   from gzip's own trailer. Update the unique pair when present; growing the
+   decompressed ELF without this record would make extraction fail. */
+static int update_x86_linked_io_lengths(x86_bzimage_t *image, char *output, size_t output_size)
+{
+    if (image->orig_payload_size > image->bzimage_size - image->payload_start) return -1;
+    size_t suffix = image->payload_start + image->orig_payload_size;
+    if (suffix > image->bzimage_size || image->bzimage_size - suffix < 8) {
+        if (image->elf_size != image->orig_elf_size) return -1;
+        return 0;
+    }
+
+    uint8_t pair[8];
+    put_le32(pair, (uint32_t)image->orig_payload_size);
+    put_le32(pair + 4, (uint32_t)image->orig_elf_size);
+    size_t found = SIZE_MAX;
+    size_t matches = 0;
+    for (size_t off = suffix; off + sizeof(pair) <= image->bzimage_size; off++) {
+        if (memcmp(image->bzimage + off, pair, sizeof(pair))) continue;
+        found = off;
+        matches++;
+    }
+    if (matches != 1) {
+        if (image->elf_size != image->orig_elf_size) {
+            tools_loge("cannot update linked output_len: found %zu input/output pairs in suffix\n", matches);
+            return -1;
+        }
+        return 0;
+    }
+    if (found > output_size || output_size - found < sizeof(pair)) return -1;
+    put_le32(output + found, (uint32_t)image->stream_size);
+    put_le32(output + found + 4, (uint32_t)image->elf_size);
+    tools_logi("updated linked boot lengths at 0x%zx: input_len 0x%zx -> 0x%zx, output_len 0x%zx -> 0x%zx\n",
+               found, image->orig_payload_size, image->stream_size, image->orig_elf_size, image->elf_size);
     return 0;
 }
 
@@ -2054,6 +2159,11 @@ repack_ready:
        unpatch byte-identical with the source image; do not overwrite it
        with a computed CRC. */
 
+    if (update_x86_linked_io_lengths(image, output, output_size)) {
+        free(output);
+        free(payload);
+        return -1;
+    }
     write_file(path, output, output_size, false);
     tools_logi("x86 bzImage repacked (HCS-safe): stream 0x%zx padded to slot 0x%zx, backend %s, "
                "file size unchanged 0x%zx\n",
@@ -2076,6 +2186,232 @@ void free_x86_bzimage(x86_bzimage_t *image)
     free(image->elf);
     free(image->bzimage);
     memset(image, 0, sizeof(*image));
+}
+
+/* Plan a separate, last-copied PT_LOAD whose source is inserted immediately
+   before the KASLR relocation trailer. The source MUST begin beyond every
+   legacy destination: parse_elf copies legacy LOADs before the new one, so a
+   source in ELF-header padding would be overwritten by the first LOAD. */
+static int x86_plan_new_load(const x86_bzimage_t *image, size_t need, uint64_t *file_offset,
+                             uint64_t *new_paddr, uint64_t *new_vaddr, uint64_t *new_flat_size,
+                             uint64_t *new_elf_size, uint64_t *trailer_start)
+{
+    const uint64_t align = 0x200000;
+    const Elf64_Ehdr *ehdr = (const Elf64_Ehdr *)image->elf;
+    const Elf64_Phdr *phdr = (const Elf64_Phdr *)(image->elf + ehdr->e_phoff);
+    if (!need || ehdr->e_phentsize != sizeof(Elf64_Phdr) || ehdr->e_phnum == UINT16_MAX ||
+        ehdr->e_shentsize != sizeof(Elf64_Shdr) || !ehdr->e_shoff)
+        return -1;
+    if (ehdr->e_shoff > image->elf_size ||
+        (size_t)ehdr->e_shnum * sizeof(Elf64_Shdr) > image->elf_size - ehdr->e_shoff)
+        return -1;
+
+    uint64_t trailer = ehdr->e_shoff + (uint64_t)ehdr->e_shnum * sizeof(Elf64_Shdr);
+    uint64_t phdr_end = ehdr->e_phoff + (uint64_t)(ehdr->e_phnum + 1) * sizeof(Elf64_Phdr);
+    if (trailer > image->elf_size || phdr_end > trailer) return -1;
+
+    uint64_t greatest_mem_end = 0;
+    const Elf64_Phdr *last = NULL;
+    for (int i = 0; i < ehdr->e_phnum; i++) {
+        if (phdr[i].p_type != PT_LOAD) continue;
+        uint64_t span = phdr[i].p_memsz > phdr[i].p_filesz ? phdr[i].p_memsz : phdr[i].p_filesz;
+        if (phdr[i].p_paddr > UINT64_MAX - span) return -1;
+        uint64_t end = phdr[i].p_paddr + span;
+        if (end > greatest_mem_end) {
+            greatest_mem_end = end;
+            last = &phdr[i];
+        }
+    }
+    if (!last || greatest_mem_end < image->phys_base ||
+        greatest_mem_end - image->phys_base != image->flat_size)
+        return -1;
+
+    uint64_t payload_flat = image->flat_size;
+    uint64_t paddr = image->phys_base + payload_flat;
+    if (paddr < last->p_paddr || payload_flat > UINT64_MAX - need) return -1;
+    uint64_t flat_end = payload_flat + need;
+    uint64_t mapped_end = (payload_flat + align - 1) & ~(align - 1);
+    if (mapped_end == payload_flat || flat_end > mapped_end) return -1;
+
+    uint64_t vaddr = last->p_vaddr + (paddr - last->p_paddr);
+    if ((paddr & (align - 1)) != (vaddr & (align - 1))) return -1;
+
+    uint64_t candidate = trailer + ((paddr - trailer) & (align - 1));
+    if (candidate < trailer || candidate > UINT64_MAX - need) return -1;
+    /* No legacy destination can reach the new source before its turn. */
+    if (candidate < payload_flat) return -1;
+    if ((candidate & (align - 1)) != (paddr & (align - 1))) return -1;
+
+    uint64_t insertion = candidate - trailer + need;
+    if (insertion > UINT32_MAX || image->elf_size > UINT32_MAX - insertion) return -1;
+    uint64_t output_size = image->elf_size + insertion;
+    if (flat_end > output_size) return -1;
+    if (candidate + need > output_size) return -1;
+
+    *file_offset = candidate;
+    *new_paddr = paddr;
+    *new_vaddr = vaddr;
+    *new_flat_size = flat_end;
+    *new_elf_size = output_size;
+    *trailer_start = trailer;
+    return 0;
+}
+
+/* Inject through a new last PT_LOAD when no in-place hole or inter-segment gap
+   exists. This is deliberately separate from the older placement paths so a
+   new proof obligation cannot weaken their behavior. */
+static int inject_x86_kpimg_new_load(x86_bzimage_t *image, void *kpimg, size_t kpimg_size, preset_t *preset,
+                                     kallsym_t *kallsym, int32_t start_kernel_offset, uint64_t hook_offset,
+                                     extra_config_t *extra_configs, int extra_config_num, size_t extra_total)
+{
+    if (kpimg_size > SIZE_MAX - extra_total) return -1;
+    size_t runtime_size = kpimg_size + extra_total;
+    if (runtime_size > SIZE_MAX - 15 - TRAMPOLINE_SIZE) return -1;
+    size_t aligned_runtime = (runtime_size + 15) & ~15ull;
+    size_t need = aligned_runtime + TRAMPOLINE_SIZE;
+
+    uint64_t file_offset = 0, paddr = 0, vaddr = 0, new_flat_size = 0, new_elf_size = 0, trailer_start = 0;
+    if (x86_plan_new_load(image, need, &file_offset, &paddr, &vaddr, &new_flat_size, &new_elf_size,
+                          &trailer_start)) {
+        tools_loge("x86 no overlap-safe trailer insertion + same-PMD memory range for a new PT_LOAD\n");
+        return -1;
+    }
+
+    size_t original_elf_size = image->elf_size;
+    size_t insertion = new_elf_size - original_elf_size;
+    char *grown_elf = (char *)realloc(image->elf, new_elf_size);
+    if (!grown_elf) return -1;
+    image->elf = grown_elf;
+    memmove(image->elf + trailer_start + insertion, image->elf + trailer_start, original_elf_size - trailer_start);
+    memset(image->elf + trailer_start, 0, insertion);
+    image->elf_size = new_elf_size;
+
+    Elf64_Ehdr *ehdr = (Elf64_Ehdr *)image->elf;
+    Elf64_Phdr *phdr = (Elf64_Phdr *)(image->elf + ehdr->e_phoff);
+    uint16_t original_phnum = ehdr->e_phnum;
+    uint64_t original_flat_size = image->flat_size;
+    uint64_t payload_flat_offset = original_flat_size;
+    uint64_t trampoline_flat_offset = payload_flat_offset + aligned_runtime;
+
+    Elf64_Phdr added = { 0 };
+    added.p_type = PT_LOAD;
+    added.p_flags = PF_R | PF_W | PF_X;
+    added.p_offset = file_offset;
+    added.p_vaddr = vaddr;
+    added.p_paddr = paddr;
+    added.p_filesz = need;
+    added.p_memsz = need;
+    added.p_align = 0x200000;
+    phdr[original_phnum] = added;
+    ehdr->e_phnum = original_phnum + 1;
+
+    int rc = -1;
+    uint64_t call_site_va = 0, trampoline_va = 0, payload_entry = 0;
+    if (flat_offset_to_va(image, (uint64_t)start_kernel_offset + hook_offset, &call_site_va) ||
+        flat_offset_to_va(image, trampoline_flat_offset, &trampoline_va) ||
+        flat_offset_to_va(image, payload_flat_offset + KP_X86_ENTRY_OFFSET, &payload_entry)) {
+        tools_loge("cannot map new-load x86 offsets back to kernel virtual addresses\n");
+        goto out_restore_phdr;
+    }
+
+    setup_preset_t *setup = &preset->setup;
+    setup->kimg_size = 0;
+    setup->kpimg_size = kpimg_size;
+    setup->kernel_size = need;
+    setup->page_shift = 12;
+    setup->setup_offset = payload_flat_offset;
+    setup->start_offset = start_kernel_offset;
+    setup->extra_size = extra_total;
+    setup->x86_orig_payload_size = image->payload_size;
+    setup->map_offset = start_kernel_offset + hook_offset;
+    setup->map_max_size = original_phnum;
+    setup->paging_init_offset = trampoline_flat_offset;
+    setup->x86_orig_text_filesz = 0;
+    setup->x86_extended_size = 0;
+    setup->x86_orig_memsz = 0;
+    memcpy(setup->header_backup, image->flat + start_kernel_offset + hook_offset, HDR_BACKUP_SIZE);
+
+    /* Fill kallsyms before reallocating flat: its token pointers refer to the
+       original allocation and are not needed after this point. */
+    bool is_android = !!(preset->header.config_flags & CONFIG_ANDROID);
+    if (fillin_patch_config(kallsym, image->flat, (int)image->flat_size, &setup->patch_config, 0, is_android, false))
+        goto out_restore_phdr;
+    if (setup->patch_config.kallsyms_lookup_name)
+        setup->kallsyms_lookup_name_offset = (int64_t)setup->patch_config.kallsyms_lookup_name;
+    if (setup->patch_config.printk) setup->printk_offset = (int64_t)setup->patch_config.printk;
+    if (!setup->kallsyms_lookup_name_offset) {
+        tools_loge("x86 kernel has no usable kallsyms_lookup_name symbol\n");
+        goto out_restore_phdr;
+    }
+
+    x86_new_load_meta_t meta = { 0 };
+    memcpy(meta.magic, X86_NEW_LOAD_META_MAGIC, sizeof(meta.magic));
+    meta.original_phnum = original_phnum;
+    meta.original_flat_size = original_flat_size;
+    meta.original_elf_size = original_elf_size;
+    meta.original_init_size = image->orig_init_size;
+    meta.file_offset = file_offset;
+    meta.file_size = need;
+    meta.segment_index = original_phnum;
+    _Static_assert(sizeof(meta) <= sizeof(setup->additional), "new-load metadata exceeds fixed capacity");
+    memset(setup->additional, 0, sizeof(setup->additional));
+    memcpy(setup->additional, &meta, sizeof(meta));
+
+    char *grown = (char *)realloc(image->flat, new_flat_size);
+    if (!grown) goto out_restore_phdr;
+    image->flat = grown;
+    memset(image->flat + original_flat_size, 0, new_flat_size - original_flat_size);
+    image->flat_size = new_flat_size;
+
+    if (!flat_range_ok(image, payload_flat_offset, runtime_size) ||
+        !flat_range_ok(image, trampoline_flat_offset, TRAMPOLINE_SIZE))
+        goto out_restore_phdr;
+
+    uint8_t *call_site = (uint8_t *)image->flat + start_kernel_offset + hook_offset;
+    uint8_t *trampoline = (uint8_t *)image->flat + trampoline_flat_offset;
+    trampoline[0] = 0x50;
+    if (put_rel32(trampoline + 1, 0xe8, trampoline_va + 1, payload_entry)) goto out_restore_phdr;
+    trampoline[6] = 0x58;
+    trampoline[7] = 0xc3;
+    if (put_rel32(call_site, 0xe8, call_site_va, trampoline_va)) goto out_restore_phdr;
+
+    memcpy(image->flat + payload_flat_offset, kpimg, kpimg_size);
+    uint8_t *extra_dst = image->flat + payload_flat_offset + kpimg_size;
+    for (int i = 0; i < extra_config_num; i++) {
+        extra_config_t *config = extra_configs + i;
+        patch_extra_item_t *item = config->item;
+        if (!item) goto out_restore_phdr;
+        memcpy(extra_dst, item, sizeof(*item));
+        extra_dst += sizeof(*item);
+        if (item->args_size > 0 && config->set_args) {
+            memcpy(extra_dst, config->set_args, item->args_size);
+            extra_dst += item->args_size;
+        }
+        if (item->con_size > 0 && config->data) {
+            memcpy(extra_dst, config->data, item->con_size);
+            extra_dst += item->con_size;
+        }
+    }
+    patch_extra_item_t empty_item = { 0 };
+    memcpy(extra_dst, &empty_item, sizeof(empty_item));
+
+    tools_logi("x86 new PT_LOAD injected: index %u, file 0x%llx+0x%zx, payload flat 0x%llx+0x%zx, "
+               "trampoline 0x%llx, start_kernel 0x%llx (+%llu hook site), output/flat sizes 0x%zx/0x%llx\n",
+               original_phnum, (unsigned long long)file_offset, need,
+               (unsigned long long)payload_flat_offset, runtime_size,
+               (unsigned long long)(image->phys_base + trampoline_flat_offset),
+               (unsigned long long)call_site_va, (unsigned long long)hook_offset,
+               image->elf_size, (unsigned long long)new_flat_size);
+    rc = 0;
+
+out_restore_phdr:
+    if (rc) {
+        ehdr = (Elf64_Ehdr *)image->elf;
+        phdr = (Elf64_Phdr *)(image->elf + ehdr->e_phoff);
+        memset(&phdr[original_phnum], 0, sizeof(phdr[original_phnum]));
+        ehdr->e_phnum = original_phnum;
+    }
+    return rc;
 }
 
 /* Extended version of inject_x86_kpimg that supports embedding extra items
@@ -2195,11 +2531,8 @@ int inject_x86_kpimg_with_extra(x86_bzimage_t *image, void *kpimg, size_t kpimg_
         trampoline_flat_offset = (payload_flat_offset + runtime_size + 15) & ~15ull;
         extended_size = 0;
     } else if (!next_segment) {
-        /* Appending after VO__end is not safe with the x86 decompressor's
-         * fixed memory reservation.  Refuse to emit an unbootable image until
-         * a placement within the existing reservation is available. */
-        tools_loge("x86 payload needs a hole inside the existing image reservation; last-segment append is not supported\n");
-        return -1;
+        return inject_x86_kpimg_new_load(image, kpimg, kpimg_size, preset, &kallsym, start_kernel_offset, hook_offset,
+                                         extra_configs, extra_config_num, extra_total);
     } else {
         payload_flat_offset = (text_end_flat + 15) & ~15ull;
         trampoline_flat_offset = (payload_flat_offset + runtime_size + 15) & ~15ull;

@@ -31,6 +31,9 @@ typedef struct
 
     char *elf;
     size_t elf_size;
+    /* Decompressed size captured at load time; used to locate the linked
+       input_len/output_len pair in the protected-mode suffix. */
+    size_t orig_elf_size;
 
     char *flat;
     size_t flat_size;

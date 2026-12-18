@@ -1,0 +1,11 @@
+PASS: original five PHDRs unchanged
+PASS: new source is beyond every legacy destination
+PASS: section table and shifted KASLR relocation trailer byte-identical
+PASS: new aligned last PT_LOAD and trampoline layout
+PASS: common ELF prefix differs only at e_phnum/new PHDR/start_kernel
+PASS: decompressor copy-order simulation preserves payload and trailer
+PASS: protected-mode suffix preserved except linked I/O lengths
+new_load_filesz=0xaebe8
+insertion=0x173030 new_output_len=0x3243608
+compressed_stream=0x115d290 slot=0x11c939a
+init_size=0x3400000

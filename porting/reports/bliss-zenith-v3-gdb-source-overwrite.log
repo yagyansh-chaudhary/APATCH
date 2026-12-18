@@ -1,0 +1,57 @@
+The target architecture is set to "i386:x86-64".
+warning: No executable has been specified and target does not support
+determining executable automatically.  Try using the "file" command.
+0x000000000000fff0 in ?? ()
+Hardware assisted breakpoint 1 at 0xffffffff836dbab0
+
+Breakpoint 1, 0xffffffff836dbab0 in ?? ()
+
+=== start_kernel reached ===
+=> 0xffffffff836dbab0:	call   0xffffffff83eda8e0
+   0xffffffff836dbab5:	push   %rbp
+   0xffffffff836dbab6:	mov    %rsp,%rbp
+   0xffffffff836dbab9:	push   %r14
+   0xffffffff836dbabb:	push   %rbx
+   0xffffffff836dbabc:	push   %rax
+   0xffffffff836dbabd:	mov    -0xe6ce4(%rip),%rax        # 0xffffffff835f4de0
+   0xffffffff836dbac4:	movq   $0x57ac6e9d,(%rax)
+
+=== trampoline bytes in guest RAM ===
+0xffffffff83eda8e0:	0x00	0x4c	0x89	0xa5	0x10	0xff	0xff	0xff
+   0xffffffff83eda8e0:	add    %cl,-0x5b(%rcx,%rcx,4)
+   0xffffffff83eda8e4:	adc    %bh,%bh
+   0xffffffff83eda8e6:	(bad)
+   0xffffffff83eda8e7:	push   0x0(%rbp)
+   0xffffffff83eda8ea:	add    (%rax),%al
+
+=== payload entry bytes in guest RAM ===
+0xffffffff83e2c000:	0x6f	0x07	0xc5	0x39	0xef	0xc0	0xc5	0xf9
+0xffffffff83e2c008:	0x6f	0x47	0x10	0xc4	0x62	0x39	0xdc	0xc0
+0xffffffff83e2c010:	0xc5	0xf9	0x6f	0x47	0x20	0xc4	0x62	0x39
+0xffffffff83e2c018:	0xdc	0xc0	0xc5	0xf9	0x6f	0x47	0x30	0xc4
+   0xffffffff83e2c000:	outsl  %ds:(%rsi),(%dx)
+   0xffffffff83e2c001:	(bad)
+   0xffffffff83e2c002:	vpxor  %xmm0,%xmm8,%xmm8
+   0xffffffff83e2c006:	vmovdqa 0x10(%rdi),%xmm0
+   0xffffffff83e2c00b:	vaesenc %xmm0,%xmm8,%xmm8
+   0xffffffff83e2c010:	vmovdqa 0x20(%rdi),%xmm0
+   0xffffffff83e2c015:	vaesenc %xmm0,%xmm8,%xmm8
+   0xffffffff83e2c01a:	vmovdqa 0x30(%rdi),%xmm0
+
+=== step through hook/trampoline ===
+0xffffffff83eda8e0 in ?? ()
+=> 0xffffffff83eda8e0:	add    %cl,-0x5b(%rcx,%rcx,4)
+0xffffffff836db17e in ?? ()
+=> 0xffffffff836db17e:	push   $0xe
+0xffffffff836db180 in ?? ()
+
+=== payload entry reached ===
+=> 0xffffffff836db180:	jmp    0xffffffff836db220
+   0xffffffff836db185:	int3
+   0xffffffff836db186:	int3
+   0xffffffff836db187:	push   $0x0
+   0xffffffff836db189:	push   $0xf
+   0xffffffff836db18b:	jmp    0xffffffff836db220
+   0xffffffff836db190:	push   $0x0
+   0xffffffff836db192:	push   $0x10
+[Inferior 1 (process 1) killed]

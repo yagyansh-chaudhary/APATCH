@@ -28,6 +28,7 @@ Full fresh logs and test inputs are outside the repository at `/home/yash/Downlo
 | Native kptools system-zstd build | PASS |
 | Native kptools vendored-zstd build | PASS |
 | Fresh x86_64 payload relocation test | PASS: entry 0, 538/538 relative relocations, no TEXTREL, raw BSS included |
+| **Patched Bliss v6 + full APatch initramfs** | **PASS: HELLO `0x11581158`, SU uid/euid 1234, runtime KPM count 1 with `qemu-ok`, clean power-down** |
 | Freestanding x86_64 HELLO/SU/KPM test initramfs | Built successfully; stock negative control verified |
 
 Important evidence files on the original machine:
@@ -39,6 +40,10 @@ Important evidence files on the original machine:
 - `apatch-validation/logs/verify-x86-64-relocations.log`
 - `apatch-validation/logs/debian-i386-stock-boot.log`
 - `apatch-validation/scripts/run_qemu_case.sh`
+- **In repo:** `porting/reports/bliss-zenith-v6-kpm-su.log`
+- **In repo:** `porting/reports/bliss-zenith-v6-static-validation.log`
+- **In repo:** `porting/reports/bliss-zenith-v6-patch.log`
+- **In repo:** `porting/reports/bliss-zenith-v3-gdb-source-overwrite.log`
 
 ## 3. Source fixes already made
 
@@ -48,27 +53,46 @@ Important evidence files on the original machine:
 - Fresh GCC x86_64 payload is 714848 bytes and passes `porting/tests/verify_x86_relocations.py` (538/538). Historical LLVM report used 539/539 and 720632 bytes; this is a new baseline, not the old binary.
 - `KernelPatch/kernel/include/stdint.h`: `int64_t`/`uint64_t` and intmax types now use `long long`; this fixes the i386 serialized-preset truncation.
 - `KernelPatch/kernel/include/preset.h`: added compile-time assertions for 64-bit types and serialized sizes (`setup_preset_t=0x548`, `preset_t=0x588`). Freestanding compile checks pass for both m64 and m32.
-- `KernelPatch/tools/kpm.c`: bounded `.kpm.info` scan now checks offset zero before advancing; this targets the i386 `version=(null)` parser bug. Rebuild/retest is pending.
+- `KernelPatch/tools/kpm.c`: bounded `.kpm.info` scan now checks offset zero before advancing; rebuilt i386 KPM listing correctly reports `version=1.0.0`.
+- `KernelPatch/tools/x86_64.c` and `x86_64.h`: added an overlap-safe, trailer-inserted last `PT_LOAD` fallback, versioned geometry metadata in fixed `additional[]`, output-aware reservation math, and linked boot `input_len/output_len` updates. Existing hole/extension paths remain separate.
+- `KernelPatch/kernel/x86/patch.c`: added a low-level `change_page_attr_set_clr` split guard so Bliss `mark_rodata_ro` cannot NX the live payload before hook transits execute.
+- `porting/scripts/`: added native QEMU runner, initramfs builder, bzImage ELF extractor, and independent new-load/copy-order validator.
 
-## 4. Bliss patch blocker and selected design under review
+## 4. Bliss implementation and first full runtime PASS
 
-The first current-source patch attempt is preserved at `apatch-validation/logs/bliss-patch-v1.log`. It **did not emit an image**. Kallsyms and `start_kernel` resolved, but no accepted roughly 700-KiB in-place hole exists and the injector stopped at its last-segment safety guard.
+**Verified winning artifact:** `bliss-zenith-patched-v6.bzImage` (original machine only), with full log `porting/reports/bliss-zenith-v6-kpm-su.log`.
 
-Do not bypass the guard by writing into live `.bss`/`.brk`: the Bliss target clears those regions before `start_kernel`. Also, `p_memsz` alone cannot make the decompressor copy a payload; this vendored 6.9 decompressor copies `p_filesz` only.
+Required markers observed in one KASLR-enabled run:
 
-The decompressor analysis recommends a sixth, last-copied, fully aligned `PT_LOAD` at old `VO__end`, with its file bytes inserted immediately before the ELF relocation trailer:
+```text
+KP KP x86: applied 538 relocations
+KP KP x86: patch done: 0
+Linux version 6.9.9-zenith
+KPTEST: hello=0x0000000011581158
+KPTEST: HELLO OK
+KPTEST: su=0x0000000000000000 uid=1234 euid=1234
+KPTEST: SU OK
+hello init, event: load-file, args: qemu-ok
+KPTEST: KPM LOAD OK
+KPTEST: DONE
+reboot: Power down
+```
 
-- Existing five PHDRs and legacy segment contents stay intact; the new LOAD is copied last.
-- Do not materialize target BSS/BRK and do not change section offsets/e_shoff when insertion is after the section-header table.
-- Preserve the relocation trailer contiguously at the new EOF.
-- Keep payload physical/virtual end inside the already mapped final 2-MiB PMD.
-- Make `init_size` account for both new `output_len` and flat memory extent; flat-only math is insufficient.
-- Store enough original geometry for exact list/unpatch and restore PHDR count, inserted bytes, header backup, and reservation fields.
-- Measure actual gzip stream size against the original slot; do not assume the zero alignment prefix guarantees fit.
+The final placement is a sixth, last-copied, fully aligned `PT_LOAD` at old `VO__end`, with source bytes inserted immediately before the KASLR relocation trailer. The new source is **beyond every legacy decompressor destination**. This matters: an earlier header-padding design looked valid statically, but GDB showed unrelated AVX bytes at the payload because the first legacy LOAD overwrote its source before the last copy (`porting/reports/bliss-zenith-v3-gdb-source-overwrite.log`).
 
-For the empty-extras extended-path example, raw kpimg is `0xae860`, mandatory extra terminator is `0x80`, and `N=ALIGN_16(runtime)+8=0xae8e8`. Recompute all fields for actual extras rather than hard-coding this example.
+Final invariants:
 
-Independent ELF/injector/adversarial reviews are still needed before implementation. No patched Bliss runtime pass exists yet.
+- Original five PHDRs, section table, and legacy contents remain intact.
+- The shifted relocation trailer is byte-identical and contiguous at new EOF.
+- No target BSS/BRK is materialized or overwritten; the new destination stays in the stock final 2-MiB mapping.
+- `output_len` and `init_size` both cover the enlarged image. The linked suffix `input_len/output_len` pair is updated separately from setup-header fields and the gzip trailer.
+- Versioned original geometry fits in fixed `setup.additional[]`; no preset ABI drift.
+- Repack uses libdeflate level 12 and keeps the actual stream inside the original slot; protected-mode suffix bytes are otherwise preserved.
+- `change_page_attr_set_clr` is split around the payload mapping because Bliss calls it directly from `mark_rodata_ro`, bypassing higher-level `set_memory_nx` guards.
+
+Independent static validation and a model of ordered decompressor `memmove` operations pass in `porting/reports/bliss-zenith-v6-static-validation.log`.
+
+Remaining Bliss gates are embedded KPM, unpatch/restored stock behavior, additional KASLR repetitions, SMP2, and review of permission hardening. A single full-runtime pass is not yet a physical-device or Android recovery claim.
 
 ## 5. Native i386 implementation in flight
 
@@ -113,7 +137,7 @@ Also verify `kptools -l -k KernelPatch/kernel/kpimg-x86_32`, both KPM metadata l
 
 ## 7. Acceptance gates
 
-- **Bliss:** stock -> repacked stock -> patched boot -> HELLO `0x11581158` -> SU uid/euid 1234 -> runtime KPM with `qemu-ok` -> embedded KPM -> unpatch stock behavior -> repeated KASLR and SMP runs.
+- **Bliss:** stock, repacked stock, patched boot, HELLO, SU and runtime KPM are **PASS**. Embedded KPM, unpatch stock behavior, additional KASLR runs and SMP2 are still pending.
 - **i386:** stock PAE/non-PAE -> correct-codec repack -> patch/list -> patched HELLO -> SU -> runtime and embedded KPM -> unpatch -> KASLR variants. A Linux banner alone is never a pass.
 - **Android:** full OS/recovery/apd/flash flows remain unproven even if minimal initramfs tests pass.
 - **Release:** no x86 APK ABI gate until runtime acceptance. Existing artifacts remain debug-signed/unsigned and not production-ready.

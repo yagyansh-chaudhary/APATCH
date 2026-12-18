@@ -1,0 +1,53 @@
+[+] file_size=0x11e0400
+[+] bzimage magic: 55 ffffffaa ffffffeb 6a at offset 0x1fe
+[+] setup_sects=39, protected_start=0x5000, payload_offset=0x2c4, payload_length=0x11c939a
+[+] payload_start=0x52c4, payload_size=0x11c939a
+[+] payload magic: 1f ffffff8b 08 00
+[+] payload codec: gzip
+[+] elf_size=0x30d05d8
+[+] elf magic: 7f 45 4c 46
+[+] x86 bzImage payload: 0x52c4+0x11c939a, ELF: 0x30d05d8, flat: 0x2e2c000, phys: 0x1000000, virt: 0xffffffff81000000
+[+] linux_banner 1: Linux version 6.9.9-zenith (jack@orion) (Android (11039501, +pgo, +bolt, +lto, +mlgo, based on r498229b) clang version 17.0.4 (https://android.googlesource.com/toolchain/llvm-project e34ed7d63863b45858e74126edaa738e75887800), LLD 17.0.4) # SMP PREEMPT_DYNAMIC 
+[+] linux_banner offset: 0x21809f0
+[+] linux_banner 2: Linux version 6.9.9-zenith (jack@orion) (Android (11039501, +pgo, +bolt, +lto, +mlgo, based on r498229b) clang version 17.0.4 (https://android.googlesource.com/toolchain/llvm-project e34ed7d63863b45858e74126edaa738e75887800), LLD 17.0.4) #1 SMP PREEMPT_DYNAMIC Mon Jul 15 08:34:16 EDT 2024
+[+] linux_banner offset: 0x232ca70
+[+] kernel version major: 6, minor: 9, patch: 9
+[+] kallsyms_token_table offset: 0x01ebdf58
+[+] endian: little
+[+] kallsyms_token_index offset: 0x01ebe300
+[+] kallsyms_markers range: [0x01ebd360, 0x01ebdf5c), count: 0x000002fe
+[+] kallsyms_names offset: 0x01c10c78
+[+] kallsyms_markers range: [0x01ebd360, 0x01ebdf5c), count: 0x000002fe
+[+] [chain] step 0/7 ok
+[+] kallsyms_names offset: 0x01c10c78
+[+] [chain] step 1/7 ok
+[+] [selfrel] enter names=0x1c10c78 markers=0x1ebd360 tokidx=0x1ebe300 banners=2 imglen=0x2e2c000
+[+] [selfrel] anchors missing b=138814 n=-1
+[+] x86 absolute-percpu kallsyms_offsets: [0x01ebe500, 0x01f7db84) num_syms: 0x0002fda1
+[+] [chain] step 3/7 ok
+[+] start_kernel: type: t, offset: 0x026dbab0
+[+] kallsyms_lookup_name: type: t, offset: 0x002a0440
+[?] no symbol: printk
+[+] _printk: type: t, offset: 0x00217580
+[+] panic: type: t, offset: 0x00167920
+[+] rest_init: type: t, offset: 0x0191a630
+[+] kernel_init: type: t, offset: 0x0191a710
+[?] no symbol: report_cfi_failure
+[?] no symbol: __cfi_slowpath_diag
+[?] no symbol: __cfi_slowpath
+[?] no CFI failure handler symbol (report_cfi_failure / __cfi_slowpath_diag / __cfi_slowpath)
+[?] if the kernel has CONFIG_CFI_CLANG (Android 13+ GKI common), every kCFI mismatch on KP memory will panic -> random reboots; the KP core will retry resolution via kallsyms at boot
+[+] copy_process: type: t, offset: 0x00160d50
+[+] avc_denied: type: t, offset: 0x00b50b40
+[+] slow_avc_audit: type: t, offset: 0x00b4f940
+[+] input_handle_event: type: t, offset: 0x01307fe0
+[+] x86 new PT_LOAD injected: index 5, file 0x302c000+0xaebe8, payload flat 0x2e2c000+0xaebe0, trampoline 0x3edabe0, start_kernel 0xffffffff836dbab0 (+0 hook site), output/flat sizes 0x3243608/0x2edabe8
+[+] x86 payload compressed with gzip -9: 0x11df518 (slot 0x11c939a)
+[+] x86 payload compressed with zlib: 0x11da661 (slot 0x11c939a)
+[+] x86 payload compressed with libdeflate: 0x115d290 (slot 0x11c939a)
+[?] x86 payload was packed with libdeflate rather than GNU gzip; still a standard gzip stream the kernel inflate accepts (zlib output is boot-proven on WSL2)
+[+] updated linked boot lengths at 0x11ddfb0: input_len 0x11c939a -> 0x115d290, output_len 0x30d05d8 -> 0x3243608
+[+] x86 bzImage repacked (HCS-safe): stream 0x115d290 padded to slot 0x11c939a, backend libdeflate, file size unchanged 0x11e0400
+[+] x86 header rewritten for new image: payload_length 0x115d290 (stock 0x11c939a), init_size 0x3400000 (stock 0x3176000, flat 0x2edabe8, kernel_alignment 0x200000), syssize 0x11db40 (stock 0x11db40)
+[+] x86 bzImage repacked: compressed stream within slot 0x11c939a (backend libdeflate), image 0x11e0400 -> 0x11e0400
+[+] x86 patch done: /home/yash/Downloads/apatch-validation/artifacts/bliss-zenith-patched-v6.bzImage

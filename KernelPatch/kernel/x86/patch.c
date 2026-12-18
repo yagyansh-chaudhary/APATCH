@@ -204,6 +204,9 @@ static x86_memory_op_t x86_set_memory_np_origin;
 static x86_memory_op_t x86_set_memory_rox_origin;
 static x86_memory_op_t x86_set_memory_np_noalias_origin;
 
+typedef int (*x86_change_page_attr_op_t)(unsigned long *, int, uint64_t, uint64_t, int, int, void *);
+static x86_change_page_attr_op_t x86_change_page_attr_origin;
+
 static int x86_memory_op_skip_payload(x86_memory_op_t op, unsigned long addr, int numpages)
 {
     uint64_t begin = addr;
@@ -315,6 +318,39 @@ static void x86_free_init_pages(const char *what, unsigned long begin, unsigned 
     log_boot("preserved %d payload pages in init free range %llx-%llx\n", pages, (uint64_t)begin, (uint64_t)end);
 }
 
+/* Some kernels (including Bliss Zenith) call change_page_attr_set_clr
+ * directly from mark_rodata_ro instead of going through set_memory_nx().
+ * Split that lower-level operation around the payload's large-page mapping;
+ * otherwise the very next hook transit faults on an NX page. */
+static int x86_change_page_attr_guard(unsigned long *addr, int numpages, uint64_t mask_set,
+                                      uint64_t mask_clr, int force, int noalias, void *data)
+{
+    if (!x86_change_page_attr_origin || !addr || numpages < 0) return -EINVAL;
+    if (!numpages) return x86_change_page_attr_origin(addr, numpages, mask_set, mask_clr, force, noalias, data);
+
+    uint64_t begin = *addr;
+    if ((uint64_t)numpages > ((~0ull) - begin) >> 12) return -EINVAL;
+    uint64_t end = begin + ((uint64_t)numpages << 12);
+    uint64_t kp_begin = _kp_region_start & ~0x1fffffull;
+    uint64_t kp_end = (_kp_region_end + 0x1fffff) & ~0x1fffffull;
+    if (end <= kp_begin || begin >= kp_end)
+        return x86_change_page_attr_origin(addr, numpages, mask_set, mask_clr, force, noalias, data);
+
+    log_boot("CPA skip: op range %llx-%llx, preserve %llx-%llx\n", begin, end, kp_begin, kp_end);
+    int rc = 0;
+    if (begin < kp_begin) {
+        int before = (int)((kp_begin - begin) >> 12);
+        if (before > 0) rc = x86_change_page_attr_origin(addr, before, mask_set, mask_clr, force, noalias, data);
+    }
+    if (!rc && end > kp_end) {
+        unsigned long after_addr = kp_end;
+        int after = (int)((end - kp_end) >> 12);
+        if (after > 0)
+            rc = x86_change_page_attr_origin(&after_addr, after, mask_set, mask_clr, force, noalias, data);
+    }
+    return rc;
+}
+
 int patch()
 {
     linux_libs_symbol_init();
@@ -407,6 +443,15 @@ int patch()
         if (!rc) x86_set_memory_np_noalias_origin = (typeof(x86_set_memory_np_noalias_origin))backup;
         log_boot("hook set_memory_np_noalias rc: %d\n", rc);
     }
+
+    unsigned long change_page_attr_addr = kallsyms_lookup_name("change_page_attr_set_clr");
+    if (change_page_attr_addr) {
+        void *backup = 0;
+        rc = hook((void *)change_page_attr_addr, x86_change_page_attr_guard, &backup);
+        if (!rc) x86_change_page_attr_origin = (typeof(x86_change_page_attr_origin))backup;
+        log_boot("hook change_page_attr_set_clr rc: %d\n", rc);
+    }
+    if (rc) return rc;
 
     unsigned long free_kernel_image_addr = kallsyms_lookup_name("free_kernel_image_pages");
     if (free_kernel_image_addr) {
