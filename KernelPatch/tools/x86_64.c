@@ -1009,6 +1009,7 @@ int load_x86_bzimage(const char *path, x86_bzimage_t *image)
     image->payload_size = payload_length;
     /* Remember the stock geometry so the repack can keep the output inside it. */
     image->orig_payload_size = payload_length;
+    image->orig_stream_size = payload_length;
     image->orig_init_size = get_le32(image->bzimage + X86_INIT_SIZE_OFFSET);
     image->orig_syssize = get_le32(image->bzimage + X86_SYSSIZE_OFFSET);
     tools_logi("setup_sects=%d, protected_start=0x%zx, payload_offset=0x%x, payload_length=0x%x\n",
@@ -1667,6 +1668,7 @@ int remove_x86_kpimg(x86_bzimage_t *image)
         image->flat_size = new_load_meta.original_flat_size;
         image->elf_size = new_load_meta.original_elf_size;
         image->orig_init_size = (uint32_t)new_load_meta.original_init_size;
+        image->restore_init_size = true;
     } else if (extended_size > 0 && orig_text_filesz > 0) {
         Elf64_Ehdr *ehdr = (Elf64_Ehdr *)image->elf;
         if (segment_index >= 0 && segment_index < ehdr->e_phnum) {
@@ -1833,7 +1835,7 @@ static int update_x86_linked_io_lengths(x86_bzimage_t *image, char *output, size
     }
 
     uint8_t pair[8];
-    put_le32(pair, (uint32_t)image->orig_payload_size);
+    put_le32(pair, (uint32_t)image->orig_stream_size);
     put_le32(pair + 4, (uint32_t)image->orig_elf_size);
     size_t found = SIZE_MAX;
     size_t matches = 0;
@@ -1853,7 +1855,7 @@ static int update_x86_linked_io_lengths(x86_bzimage_t *image, char *output, size
     put_le32(output + found, (uint32_t)image->stream_size);
     put_le32(output + found + 4, (uint32_t)image->elf_size);
     tools_logi("updated linked boot lengths at 0x%zx: input_len 0x%zx -> 0x%zx, output_len 0x%zx -> 0x%zx\n",
-               found, image->orig_payload_size, image->stream_size, image->orig_elf_size, image->elf_size);
+               found, image->orig_stream_size, image->stream_size, image->orig_elf_size, image->elf_size);
     return 0;
 }
 
@@ -2121,7 +2123,9 @@ repack_ready:
        so the reservation must grow with it or the decompressor places the
        image over memory it still needs for itself. */
     uint32_t kernel_alignment = get_le32(image->bzimage + X86_KERNEL_ALIGNMENT_OFFSET);
-    uint32_t new_init_size = compute_init_size(image, kernel_alignment, image->orig_init_size);
+    uint32_t new_init_size = image->restore_init_size
+                                 ? image->orig_init_size
+                                 : compute_init_size(image, kernel_alignment, image->orig_init_size);
     /* syssize is INDEPENDENT of the payload length: it counts the 16-byte
        paragraphs of the PE/EFI-stub protected-mode image, and on a real
        bzImage its value times 16 lands exactly on the end of the PE .text +

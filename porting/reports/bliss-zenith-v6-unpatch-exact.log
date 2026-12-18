@@ -1,0 +1,20 @@
+[+] setup_sects=39, protected_start=0x5000, payload_offset=0x2c4, payload_length=0x115d290
+[+] payload codec: gzip
+[+] elf_size=0x3243608
+[+] file_size=0x11e0400
+[+] bzimage magic: 55 ffffffaa ffffffeb 6a at offset 0x1fe
+[+] setup_sects=39, protected_start=0x5000, payload_offset=0x2c4, payload_length=0x115d290
+[+] payload_start=0x52c4, payload_size=0x115d290
+[+] payload magic: 1f ffffff8b 08 00
+[+] payload codec: gzip
+[+] elf_size=0x3243608
+[+] elf magic: 7f 45 4c 46
+[+] x86 bzImage payload: 0x52c4+0x115d290, ELF: 0x3243608, flat: 0x2edabe8, phys: 0x1000000, virt: 0xffffffff81000000
+[+] x86 kpimg removed: blob 0x2eca100+0xaeb60, trampoline 0x2edabe0, restored call site 0x36dbab0
+[+] x86 payload compressed with gzip -9: 0x11cdcb0 (slot 0x11c939a)
+[+] x86 payload compressed with zlib: 0x11c939a (slot 0x11c939a)
+[?] x86 payload was packed with zlib rather than GNU gzip; still a standard gzip stream the kernel inflate accepts (zlib output is boot-proven on WSL2)
+[+] updated linked boot lengths at 0x11ddfb0: input_len 0x115d290 -> 0x11c939a, output_len 0x3243608 -> 0x30d05d8
+[+] x86 bzImage repacked (HCS-safe): stream 0x11c939a padded to slot 0x11c939a, backend zlib, file size unchanged 0x11e0400
+[+] x86 header rewritten for new image: payload_length 0x11c939a (stock 0x11c939a), init_size 0x3176000 (stock 0x3176000, flat 0x2e2c000, kernel_alignment 0x200000), syssize 0x11db40 (stock 0x11db40)
+[+] x86 bzImage repacked: compressed stream within slot 0x11c939a (backend zlib), image 0x11e0400 -> 0x11e0400

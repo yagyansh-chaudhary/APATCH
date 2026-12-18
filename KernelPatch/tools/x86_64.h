@@ -25,6 +25,13 @@ typedef struct
     size_t orig_payload_size;
     uint32_t orig_init_size;
     uint32_t orig_syssize;
+    /* Set by geometry-restoring unpatch paths: the original vendor
+       reservation is already proven for the restored image. */
+    bool restore_init_size;
+    /* Actual compressed stream length captured at load time. Unlike
+       orig_payload_size (the writable slot), this is never changed by
+       unpatch geometry restoration. */
+    size_t orig_stream_size;
     /* Actual length of the compressed stream produced by the last repack
        (before zero-padding to the slot).  Written to payload_length. */
     size_t stream_size;

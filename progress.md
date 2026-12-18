@@ -9,7 +9,7 @@
 
 ## 1. Current objective
 
-1. Patch and boot-test the user-supplied Bliss OS 6.9.9-zenith x86_64 kernel, then prove APatch HELLO, SU, runtime/embedded KPM, and unpatch with stock negative controls.
+1. **CORE QEMU COMPLETE:** supplied Bliss OS 6.9.9-zenith x86_64 kernel passes APatch HELLO, SU, runtime/embedded KPM, KASLR/SMP2, and byte-identical unpatch with stock negative controls. Full Android/physical-device flows remain open.
 2. Complete genuine native 32-bit x86 runtime support and validate it on official Debian i686 PAE and non-PAE kernels.
 3. Keep manager x86 packaging disabled until the native i386 runtime passes. Do not turn build-only artifacts into support claims.
 
@@ -44,6 +44,7 @@ Important evidence files on the original machine:
 - **In repo:** `porting/reports/bliss-zenith-v6-static-validation.log`
 - **In repo:** `porting/reports/bliss-zenith-v6-patch.log`
 - **In repo:** `porting/reports/bliss-zenith-v3-gdb-source-overwrite.log`
+- **In repo:** `porting/reports/bliss-zenith-v6-acceptance.md` (full core test matrix)
 
 ## 3. Source fixes already made
 
@@ -92,7 +93,7 @@ Final invariants:
 
 Independent static validation and a model of ordered decompressor `memmove` operations pass in `porting/reports/bliss-zenith-v6-static-validation.log`.
 
-Remaining Bliss gates are embedded KPM, unpatch/restored stock behavior, additional KASLR repetitions, SMP2, and review of permission hardening. A single full-runtime pass is not yet a physical-device or Android recovery claim.
+All planned minimal-initramfs Bliss core gates now pass: base HELLO/SU/runtime KPM, embedded `pre-kernel-init` KPM, additional KASLR runs, SMP2, byte-identical patch->unpatch, and restored stock behavior. See `porting/reports/bliss-zenith-v6-acceptance.md`. Full Android OS/recovery/physical-device flows and permission hardening remain separate unverified work.
 
 ## 5. Native i386 implementation in flight
 
@@ -137,7 +138,7 @@ Also verify `kptools -l -k KernelPatch/kernel/kpimg-x86_32`, both KPM metadata l
 
 ## 7. Acceptance gates
 
-- **Bliss:** stock, repacked stock, patched boot, HELLO, SU and runtime KPM are **PASS**. Embedded KPM, unpatch stock behavior, additional KASLR runs and SMP2 are still pending.
+- **Bliss:** **PASS** for stock/repacked controls, patched boot, HELLO, SU, runtime and embedded KPM, additional KASLR runs, SMP2, byte-identical unpatch and restored stock behavior.
 - **i386:** stock PAE/non-PAE -> correct-codec repack -> patch/list -> patched HELLO -> SU -> runtime and embedded KPM -> unpatch -> KASLR variants. A Linux banner alone is never a pass.
 - **Android:** full OS/recovery/apd/flash flows remain unproven even if minimal initramfs tests pass.
 - **Release:** no x86 APK ABI gate until runtime acceptance. Existing artifacts remain debug-signed/unsigned and not production-ready.
