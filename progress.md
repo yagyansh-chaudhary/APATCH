@@ -25,6 +25,8 @@ Full fresh logs and test inputs are outside the repository at `/home/yash/Downlo
 | Bliss stock + full APatch initramfs | PASS negative control: `KPTEST: HELLO FAIL`, hello `0xfffffffffffffffe` (`ENOENT`) |
 | Bliss unmodified repack + full initramfs | PASS negative control with identical stock behavior; repeated KASLR boots pass |
 | Official Debian 6.1.0-50 i686 PAE stock | PASS to `/init`, `I386_STOCK_BOOT_OK`, clean power-down |
+| Official Debian 6.1.0-50 i686 non-PAE stock | PASS: `I386_KPTEST: STOCK_NEGATIVE_HELLO_OK`, clean power-down |
+| Dual-arch userspace supercall ABI | PASS: x86_64 `0xd0911581000`; i386 `0x11581000` |
 | Native kptools system-zstd build | PASS |
 | Native kptools vendored-zstd build | PASS |
 | Fresh x86_64 payload relocation test | PASS: entry 0, 538/538 relative relocations, no TEXTREL, raw BSS included |
