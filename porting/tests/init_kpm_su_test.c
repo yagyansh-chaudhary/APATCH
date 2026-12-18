@@ -13,7 +13,11 @@ typedef long s64;
 #define SUPERCALL_HELLO 0x1000
 #define SUPERCALL_SU 0x1010
 #define SUPERCALL_KPM_LOAD 0x1020
+#define SUPERCALL_KPM_UNLOAD 0x1021
+#define SUPERCALL_KPM_CONTROL 0x1022
 #define SUPERCALL_KPM_NUMS 0x1030
+#define SUPERCALL_KPM_LIST 0x1031
+#define SUPERCALL_KPM_INFO 0x1032
 #define SUPERCALL_HELLO_MAGIC 0x11581158L
 #define KP_VERSION 0x0d09L
 #define REBOOT_MAGIC1 0xfee1deadL
@@ -61,6 +65,19 @@ static u64 string_length(const char *text)
     return length;
 }
 
+static int contains_text(const char *text, const char *needle)
+{
+    u64 text_len = string_length(text);
+    u64 needle_len = string_length(needle);
+    if (!needle_len || needle_len > text_len) return 0;
+    for (u64 i = 0; i + needle_len <= text_len; i++) {
+        u64 j = 0;
+        while (j < needle_len && text[i + j] == needle[j]) j++;
+        if (j == needle_len) return 1;
+    }
+    return 0;
+}
+
 static void print(const char *text)
 {
     syscall6(SYS_WRITE, 1, (s64)text, string_length(text), 0, 0, 0);
@@ -94,6 +111,13 @@ static s64 supercall(s64 command, s64 arg1, s64 arg2, s64 arg3)
     static const char key[] = "port-superkey-1158";
     s64 packed = (KP_VERSION << 32) | (0x1158L << 16) | command;
     return syscall6(NR_SUPERCALL, (s64)key, packed, arg1, arg2, arg3, 0);
+}
+
+static s64 supercall4(s64 command, s64 arg1, s64 arg2, s64 arg3, s64 arg4)
+{
+    static const char key[] = "port-superkey-1158";
+    s64 packed = (KP_VERSION << 32) | (0x1158L << 16) | command;
+    return syscall6(NR_SUPERCALL, (s64)key, packed, arg1, arg2, arg3, arg4);
 }
 
 static __attribute__((noreturn)) void power_off(void)
@@ -149,6 +173,58 @@ static __attribute__((noreturn)) void run_tests(void)
     print_decimal((u64)count);
     print("\n");
     print(loaded == 0 && count >= 1 ? "KPTEST: KPM LOAD OK\n" : "KPTEST: KPM LOAD FAIL\n");
+    if (loaded != 0 || count < 1) power_off();
+
+    static const char module_name[] = "kpm-hello-demo";
+    static char control_out[64];
+    static char list_out[256];
+    static char info_out[1024];
+    memset(control_out, 0, sizeof(control_out));
+    memset(list_out, 0, sizeof(list_out));
+    memset(info_out, 0, sizeof(info_out));
+
+    s64 controlled = supercall4(SUPERCALL_KPM_CONTROL, (s64)module_name, (s64)module_args,
+                                (s64)control_out, sizeof(control_out));
+    if (controlled == 0 && contains_text(control_out, "echo: qemu-ok")) {
+        print("KPTEST: KPM CONTROL OK\n");
+    } else {
+        print("KPTEST: KPM CONTROL FAIL\n");
+        power_off();
+    }
+
+    s64 listed = supercall(SUPERCALL_KPM_LIST, (s64)list_out, sizeof(list_out), 0);
+    s64 informed = supercall(SUPERCALL_KPM_INFO, (s64)module_name, (s64)info_out, sizeof(info_out));
+    if (listed > 0 && informed > 0 && contains_text(list_out, module_name) &&
+        contains_text(info_out, module_name)) {
+        print("KPTEST: KPM LIST INFO OK\n");
+    } else {
+        print("KPTEST: KPM LIST INFO FAIL\n");
+        power_off();
+    }
+
+    static const char missing_name[] = "kpm-does-not-exist";
+    s64 missing = supercall(SUPERCALL_KPM_INFO, (s64)missing_name, (s64)info_out, sizeof(info_out));
+    if (missing == -2) {
+        print("KPTEST: KPM MISSING INFO OK\n");
+    } else {
+        print("KPTEST: KPM MISSING INFO FAIL\n");
+        power_off();
+    }
+
+    s64 unloaded = supercall(SUPERCALL_KPM_UNLOAD, (s64)module_name, 0, 0);
+    count = supercall(SUPERCALL_KPM_NUMS, 0, 0, 0);
+    if (unloaded != 0 || count != 0) {
+        print("KPTEST: KPM UNLOAD FAIL\n");
+        power_off();
+    }
+    loaded = supercall(SUPERCALL_KPM_LOAD, (s64)module_path, (s64)module_args, 0);
+    count = supercall(SUPERCALL_KPM_NUMS, 0, 0, 0);
+    if (loaded == 0 && count == 1) {
+        print("KPTEST: KPM UNLOAD RELOAD OK\n");
+    } else {
+        print("KPTEST: KPM RELOAD FAIL\n");
+        power_off();
+    }
     print("KPTEST: DONE\n");
     power_off();
 }

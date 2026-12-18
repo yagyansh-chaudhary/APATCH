@@ -14,6 +14,7 @@
 | Static patched geometry | `bliss-zenith-v6-static-validation.log` | PASS, including ordered decompressor-copy simulation |
 | Patched base image | `bliss-zenith-v6-kpm-su.log` | PASS: 538 relocations, patch done, HELLO, SU uid/euid 1234, runtime KPM with `qemu-ok`, clean power-down |
 | Embedded KPM | `bliss-zenith-v6-embedded-kpm.log` | PASS: `hello init, event: pre-kernel-init`, plus HELLO/SU/KPM count and clean power-down |
+| Full KPM lifecycle | `bliss-zenith-v6-kpm-lifecycle.log` | PASS: control0, list/info, missing-module `ENOENT`, unload, reload and clean power-down |
 | Additional KASLR boot 2 | `apatch-validation/logs/bliss-patched-v6-kaslr-2.log` | PASS with runtime payload base `ffffffff9922c000` |
 | Additional KASLR boot 3 | `apatch-validation/logs/bliss-patched-v6-kaslr-3.log` | PASS with runtime payload base `ffffffffbf82c000` |
 | SMP2 | `bliss-zenith-v6-smp2.log` | PASS: all HELLO/SU/KPM markers with two vCPUs |
@@ -22,6 +23,7 @@
 
 Base patched image SHA-256: `9debb51dc00aac96cb9660446b00c51205ee0e3c20df6257c24efdbb4380292f`.
 Embedded-KPM image SHA-256: `5796e62a3537bf7f600c5742716ccb823eefe92b241f93efe1f3a2d2b3c3497f`.
+Lifecycle image SHA-256: `f139f35512ee8565c6cceecc97e01bc41e86975c0f2bd1fa3e7423beab937379`.
 Restored image SHA-256: `400065f7a331d111e3928bd00a195a8f5420b73ec630045aab5532c1e3a0415c` (exact stock match).
 
 ## Root causes closed in this iteration

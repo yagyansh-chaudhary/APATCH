@@ -95,7 +95,7 @@ Final invariants:
 
 Independent static validation and a model of ordered decompressor `memmove` operations pass in `porting/reports/bliss-zenith-v6-static-validation.log`.
 
-All planned minimal-initramfs Bliss core gates now pass: base HELLO/SU/runtime KPM, embedded `pre-kernel-init` KPM, additional KASLR runs, SMP2, byte-identical patch->unpatch, and restored stock behavior. See `porting/reports/bliss-zenith-v6-acceptance.md`. Full Android OS/recovery/physical-device flows and permission hardening remain separate unverified work.
+All planned minimal-initramfs Bliss core gates now pass: base HELLO/SU/runtime KPM, embedded `pre-kernel-init` KPM, full KPM control/list/info/missing/unload/reload lifecycle, additional KASLR runs, SMP2, byte-identical patch->unpatch, and restored stock behavior. See `porting/reports/bliss-zenith-v6-acceptance.md`. Full Android OS/recovery/physical-device flows and permission hardening remain separate unverified work.
 
 ## 5. Native i386 implementation in flight
 
