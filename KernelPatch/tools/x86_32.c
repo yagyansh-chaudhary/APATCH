@@ -1007,7 +1007,9 @@ static preset_t *find_kpimg_preset_32(void *kpimg, size_t kpimg_size)
 {
     char magic[MAGIC_LEN] = KP_MAGIC;
     for (size_t off = 0; off <= kpimg_size && sizeof(preset_t) <= kpimg_size - off; off++) {
-        preset_t *candidate = (preset_t *)((char *)kpimg + off);
+        uintptr_t address = (uintptr_t)kpimg + off;
+        if (address & (_Alignof(preset_t) - 1)) continue;
+        preset_t *candidate = (preset_t *)address;
         if (!memcmp(candidate->header.magic, magic, MAGIC_LEN) &&
             (candidate->header.config_flags & CONFIG_FLAG_X86_32))
             return candidate;

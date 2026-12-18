@@ -51,11 +51,26 @@ struct SuProfile {
     scontext: [u8; SUPERCALL_SCONTEXT_LEN],
 }
 
-fn ver_and_cmd(cmd: c_long) -> i64 {
+fn ver_and_cmd(cmd: c_long) -> c_long {
     let version_code: u32 = ((MAJOR << 16) + (MINOR << 8) + PATCH).try_into().unwrap();
-    // This is a 64-bit syscall argument on every ABI. Using c_long here
-    // shifted a 32-bit value by 32 bits on i686 and discarded the version.
-    ((version_code as i64) << 32) | (0x1158_i64 << 16) | ((cmd as i64) & 0xFFFF)
+    #[cfg(target_arch = "x86")]
+    {
+        // i386 passes six u32 int 0x80 arguments. A u64 here would consume
+        // ECX:EDX and shift a1..a4 out of their native syscall registers.
+        let _ = version_code;
+        ((0x1158_u32 << 16) | ((cmd as u32) & 0xFFFF)) as c_long
+    }
+    #[cfg(not(target_arch = "x86"))]
+    {
+        ((version_code as c_long) << 32) | (0x1158 as c_long) << 16 | (cmd & 0xFFFF)
+    }
+}
+
+#[cfg(target_arch = "x86")]
+#[repr(C)]
+struct KstorageRange {
+    offset: i32,
+    dlen: i32,
 }
 
 fn sc_su_revoke_uid(key: &CStr, uid: uid_t) -> c_long {
@@ -97,15 +112,22 @@ fn sc_kstorage_write(
     if key.to_bytes().is_empty() {
         return (-EINVAL).into();
     }
+    #[cfg(target_arch = "x86")]
+    let range = KstorageRange { offset, dlen };
+    #[cfg(target_arch = "x86")]
+    let range_arg = &range as *const KstorageRange;
+    #[cfg(not(target_arch = "x86"))]
+    let range_arg = (((offset as u32 as u64) << 32) | (dlen as u32 as u64)) as i64;
+
     unsafe {
         syscall(
             __NR_SUPERCALL,
             key.as_ptr(),
             ver_and_cmd(SUPERCALL_KSTORAGE_WRITE),
             gid as c_long,
-            did,
+            did as c_long,
             data,
-            (((offset as u32 as u64) << 32) | (dlen as u32 as u64)) as i64,
+            range_arg,
         ) as c_long
     }
 }

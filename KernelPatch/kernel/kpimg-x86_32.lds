@@ -64,8 +64,8 @@ SECTIONS
         *(.bss)
         *(.bss.*)
         *(COMMON)
+        . = ALIGN(0x20);
     }
-    . = ALIGN(0x20);
     _kp_data_end = .;
     _kp_end = .;
 

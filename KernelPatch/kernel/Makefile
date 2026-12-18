@@ -168,6 +168,11 @@ X86_32_OBJS += patch/common-x86_32/syscall.x86_32.o patch/common/sysname.x86_32.
 X86_32_OBJS += patch/common-x86_32/test.x86_32.o patch/common-x86_32/user_event.x86_32.o patch/common-x86_32/utils.x86_32.o
 X86_32_OBJS += patch/module-x86_32/module.x86_32.o patch/module-x86_32/relo.x86_32.o
 
+# Existing non-PIC objects must never be silently reused after switching the
+# payload model (or the shared word-size definitions). The project has no auto-
+# dependency generation, so make the affected objects depend on these inputs.
+$(X86_32_OBJS): Makefile include/ktypes.h include/io.h include/barrier.h include/sha256.h
+
 # Shared C sources compiled with the x86 toolchain
 # hmem.c depends on hook.h (ARM64 specific — skip for now)
 
@@ -263,9 +268,10 @@ ${X86_32_TARGET}.elf: ${X86_32_OBJS} kpimg-x86_32.lds
 	 if [ "$$N" = "0" ] || [ -z "$$S" ] || [ -z "$$T" ] || [ "$$S" = "$$T" ]; then \
 	   echo "  [x86_32] FATAL: .rel.dyn range is empty despite $$N dynamic relocations"; exit 1; \
 	 fi; \
-	 R=$$(( (0x$$T - 0x$$S) / 8 )); \
-	 if [ "$$R" -ne "$$N" ]; then \
-	   echo "  [x86_32] FATAL: runtime relocation range covers $$R of $$N entries; check for orphan .rel.* sections"; \
+	 R=$$(( 0x$$T - 0x$$S )); \
+	 EXPECTED=$$(( $$N * 8 )); \
+	 if [ "$$R" -ne "$$EXPECTED" ]; then \
+	   echo "  [x86_32] FATAL: runtime relocation range is $$R bytes, expected $$EXPECTED for $$N entries; check for orphan .rel.* sections"; \
 	   exit 1; \
 	 fi; \
 	 echo "  [x86_32] relocatable static PIE: $$N relative data relocations, no undefined symbols or text relocations"

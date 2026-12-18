@@ -1,39 +1,44 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
- * x86_32 text patching shim. Mirrors x86/hotpatch.c.
+ * i386 text-patching API.
+ *
+ * x86_write_text() really writes the requested bytes through the CR0.WP bypass
+ * and serializes the local CPU.  It does not implement an SMP int3/stop_machine
+ * handshake: callers must be in early boot or have quiesced other CPUs and the
+ * patched code.  No routine in this file reports success without a write.
  */
 
 #include <hotpatch.h>
-#include <log.h>
+#include <linux/errno.h>
 #include <symbol.h>
 
 extern void x86_write_text(uint32_t addr, const void *bytes, int len);
 
 int hotpatch_init()
 {
-    /* nothing to prepare on x86_32 */
     return 0;
 }
 
 void hotpatch_symbol_init()
 {
-    /* no break-hook machinery to resolve on x86_32 */
+    /* CR0.WP patching needs no kallsyms-resolved helper. */
 }
 
-/* arm64 base/hook.c calls hotpatch(addrs, insts, num) with per-instruction
- * entries; the x86 engine does not use it. Provide the symbol for the few
- * call sites that might reference it. */
-int hotpatch(void *addrs[], uint32_t values[], int cnt)
-{
-    (void)addrs; (void)values; (void)cnt;
-    return 0;
-}
-KP_EXPORT_SYMBOL(hotpatch);
-
-/* Apply single hotpatch without sync */
 int hotpatch_nosync(void *addr, uint32_t value)
 {
-    (void)addr; (void)value;
+    if (!addr) return -EINVAL;
+    x86_write_text((uint32_t)(uintptr_t)addr, &value, (int)sizeof(value));
     return 0;
 }
 KP_EXPORT_SYMBOL(hotpatch_nosync);
+
+int hotpatch(void *addrs[], uint32_t values[], int cnt)
+{
+    if (cnt <= 0 || !addrs || !values) return -EINVAL;
+    for (int i = 0; i < cnt; i++) {
+        int rc = hotpatch_nosync(addrs[i], values[i]);
+        if (rc) return rc;
+    }
+    return 0;
+}
+KP_EXPORT_SYMBOL(hotpatch);

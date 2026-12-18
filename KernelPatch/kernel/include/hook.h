@@ -86,6 +86,29 @@ typedef struct
     uint8_t relo_insts[X86_HOOK_RELO_MAX] __attribute__((aligned(16)));
 } hook_t __attribute__((aligned(8)));
 
+#elif defined(CONFIG_X86_32)
+
+/* i386 also patches a five-byte near jump, but its hook addresses are native
+ * 32-bit values.  Keep instruction storage as bytes: x86 instructions have no
+ * word alignment and the covered prologue can be larger than five bytes. */
+#define X86_32_HOOK_ORIGIN_MAX 32
+#define X86_32_HOOK_RELO_MAX 64
+
+typedef struct
+{
+    // in
+    uint32_t func_addr;
+    uint32_t origin_addr;
+    uint32_t replace_addr;
+    uint32_t relo_addr;
+    // out
+    int32_t tramp_insts_num; // bytes covered at the entry
+    int32_t relo_insts_num;  // bytes used in relo_insts, including jmp back
+    uint8_t origin_insts[X86_32_HOOK_ORIGIN_MAX] __attribute__((aligned(4)));
+    uint8_t tramp_insts[X86_32_HOOK_ORIGIN_MAX] __attribute__((aligned(4)));
+    uint8_t relo_insts[X86_32_HOOK_RELO_MAX] __attribute__((aligned(4)));
+} hook_t __attribute__((aligned(4)));
+
 #else
 
 typedef struct
@@ -270,7 +293,11 @@ typedef struct _fphook_chain
 
 static inline int is_bad_address(void *addr)
 {
+#ifdef CONFIG_X86_32
+    return ((uint32_t)(uintptr_t)addr & 0x80000000U) != 0x80000000U;
+#else
     return ((uint64_t)addr & 0x8000000000000000) != 0x8000000000000000;
+#endif
 }
 
 int32_t branch_from_to(uint32_t *tramp_buf, uint64_t src_addr, uint64_t dst_addr);
@@ -411,7 +438,7 @@ static inline void *fp_get_origin_func(void *hook_args)
 {
     hook_fargs0_t *args = (hook_fargs0_t *)hook_args;
     fp_hook_chain_t *chain = (fp_hook_chain_t *)args->chain;
-    return (void *)chain->hook.origin_fp;
+    return (void *)(uintptr_t)chain->hook.origin_fp;
 }
 
 static inline void hook_chain_install(hook_chain_t *chain)

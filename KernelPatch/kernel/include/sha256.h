@@ -23,7 +23,7 @@ typedef struct
 {
     BYTE data[64];
     WORD datalen;
-    unsigned long bitlen;
+    uint64_t bitlen;
     WORD state[8];
 } SHA256_CTX;
 

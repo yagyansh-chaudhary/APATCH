@@ -16,7 +16,7 @@
 /*
  * Generic IO read/write.  These perform native-endian accesses.
  */
-#ifdef CONFIG_X86_64
+#if defined(CONFIG_X86_64) || defined(CONFIG_X86_32)
 
 static inline void __raw_writeb(u8 val, volatile void __iomem *addr)
 {
@@ -58,7 +58,7 @@ static inline u64 __raw_readq(const volatile void __iomem *addr)
     return *(volatile u64 *)addr;
 }
 
-#else /* ARM64 */
+#else /* ARM64 (not x86) */
 static inline void __raw_writeb(u8 val, volatile void __iomem *addr)
 {
     asm volatile("strb %w0, [%1]" : : "r"(val), "r"(addr));
@@ -124,7 +124,7 @@ static inline u64 __raw_readq(const volatile void __iomem *addr)
     return val;
 }
 
-#endif /* CONFIG_X86_64 */
+#endif /* x86 vs ARM64 */
 
 /* IO barriers */
 #define __iormb() rmb()

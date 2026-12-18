@@ -19,8 +19,8 @@
 #error "This file is for x86_32 only"
 #endif
 
-/* the x86_32 payload keeps its preset inside the injected blob: the header at
- * blob offset 0, the setup_preset right behind it (kernel/x86_32/setup.c) */
+/* The payload keeps its header/preset inside the injected blob. Their exact
+ * offsets are linker-defined; only the assembly entry is fixed at blob+0. */
 extern setup_header_t x86_32_header;
 extern setup_preset_t x86_32_setup_preset;
 extern uint32_t kver;
@@ -314,7 +314,7 @@ static void ensure_kconfig_loaded(void)
 
     /* Use kernel_va from pgtable_x86_32.h which is uint32_t */
     extern uint32_t kernel_va;
-    const uint8_t *gz = (const uint8_t *)(kernel_va + off);
+    const uint8_t *gz = (const uint8_t *)(uintptr_t)(kernel_va + (uint32_t)off);
     const void *deflate_start = NULL;
     unsigned long deflate_len = 0, out_len = 0;
     int rc = find_ikconfig_deflate(gz, gz_len, &deflate_start, &deflate_len, &out_len);
@@ -408,10 +408,13 @@ void predata_init()
 
     // kconfig is loaded lazily on first kp_kconfig_*() call
 
-    for (uintptr_t addr = (uintptr_t)patch_config; addr < (uintptr_t)patch_config + PATCH_CONFIG_LEN;
-         addr += sizeof(uintptr_t)) {
-        uintptr_t *p = (uintptr_t *)addr;
-        if (*p) *p += kernel_va;
+    /* setup_preset_t stores flat symbol offsets as uint64_t even on i386.
+       Iterating over uintptr_t here would relocate the high and low halves
+       independently and corrupt every nonzero patch_config address. */
+    uint64_t *fields = (uint64_t *)patch_config;
+    const size_t field_count = offsetof(patch_config_t, patch_su_config) / sizeof(uint64_t);
+    for (size_t i = 0; i < field_count; i++) {
+        if (fields[i]) fields[i] += kernel_va;
     }
 
     /* x86_32: use mfence instead of dsb(ish) */
@@ -419,19 +422,12 @@ void predata_init()
 }
 
 /* x86_32: Provide missing symbol exports for the payload */
-extern uint32_t kernel_va;
-extern uint32_t kver;
-extern uint32_t kpver;
-extern uint64_t _kp_region_start;
-extern uint64_t _kp_region_end;
-extern uint64_t _kp_extra_start;
-extern uint64_t _kp_extra_end;
 extern int task_ext_size;
-extern int stack_in_task_offset;
-extern int thread_size;
-extern int x86_pcpu_current_off;
+extern uint32_t stack_in_task_offset;
+extern uint32_t thread_size;
+extern uint32_t x86_pcpu_current_off;
 extern void (*printk)(const char *fmt, ...);
-extern void *kallsyms_lookup_name;
+extern unsigned long (*kallsyms_lookup_name)(const char *name);
 extern void log_boot(const char *fmt, ...);
 extern int hook(const void *target, const void *handler, void **orig);
 extern void extra_event_init_args(const char *event, const char *args);

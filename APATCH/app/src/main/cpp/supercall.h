@@ -18,14 +18,27 @@
 #include "version"
 
 /// KernelPatch version is greater than or equal to 0x0a05
-static inline int64_t ver_and_cmd(const char *key, long cmd)
+static inline long ver_and_cmd(const char *key, long cmd)
 {
     uint32_t version_code = (MAJOR << 16) + (MINOR << 8) + PATCH;
-    /* The packed version/command is a 64-bit syscall argument on every ABI;
-     * using long here shifted a 32-bit value by 32 bits on i686. */
     (void)key;
-    return ((int64_t)version_code << 32) | (INT64_C(0x1158) << 16) | ((int64_t)cmd & 0xFFFF);
+#if defined(__i386__)
+    /* Native i386 has six u32 int 0x80 argument slots. Keep ver/cmd in ECX so
+     * a1..a4 remain in EDX, ESI, EDI and EBP instead of consuming a u64 pair. */
+    (void)version_code;
+    return (long)(0x1158u << 16) | (cmd & 0xFFFF);
+#else
+    return ((long)version_code << 32) | (0x1158L << 16) | (cmd & 0xFFFF);
+#endif
 }
+
+#if defined(__i386__)
+struct sc_kstorage_range
+{
+    int32_t offset;
+    int32_t dlen;
+};
+#endif
 
 /**
  * @brief If KernelPatch installed, @see SUPERCALL_HELLO_ECHO will echoed.
@@ -154,7 +167,13 @@ static inline long sc_su_task(const char *key, pid_t tid, struct su_profile *pro
 static inline long sc_kstorage_write(const char *key, int gid, long did, void *data, int offset, int dlen)
 {
     if (!key || !key[0]) return -EINVAL;
-    long ret = syscall(__NR_supercall, key, ver_and_cmd(key, SUPERCALL_KSTORAGE_WRITE), gid, did, data, (((int64_t)(uint32_t)offset << 32) | (uint32_t)dlen));
+#if defined(__i386__)
+    struct sc_kstorage_range range = { offset, dlen };
+    long ret = syscall(__NR_supercall, key, ver_and_cmd(key, SUPERCALL_KSTORAGE_WRITE), gid, did, data, &range);
+#else
+    long ret = syscall(__NR_supercall, key, ver_and_cmd(key, SUPERCALL_KSTORAGE_WRITE), gid, did, data,
+                       (((int64_t)(uint32_t)offset << 32) | (uint32_t)dlen));
+#endif
     return ret;
 }
 
@@ -171,7 +190,13 @@ static inline long sc_kstorage_write(const char *key, int gid, long did, void *d
 static inline long sc_kstorage_read(const char *key, int gid, long did, void *out_data, int offset, int dlen)
 {
     if (!key || !key[0]) return -EINVAL;
-    long ret = syscall(__NR_supercall, key, ver_and_cmd(key, SUPERCALL_KSTORAGE_READ), gid, did, out_data, (((int64_t)(uint32_t)offset << 32) | (uint32_t)dlen));
+#if defined(__i386__)
+    struct sc_kstorage_range range = { offset, dlen };
+    long ret = syscall(__NR_supercall, key, ver_and_cmd(key, SUPERCALL_KSTORAGE_READ), gid, did, out_data, &range);
+#else
+    long ret = syscall(__NR_supercall, key, ver_and_cmd(key, SUPERCALL_KSTORAGE_READ), gid, did, out_data,
+                       (((int64_t)(uint32_t)offset << 32) | (uint32_t)dlen));
+#endif
     return ret;
 }
 

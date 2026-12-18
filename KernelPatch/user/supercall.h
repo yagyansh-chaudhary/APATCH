@@ -12,6 +12,7 @@
 #include <stddef.h>
 #include <string.h>
 #include <errno.h>
+#include <stdint.h>
 
 #include "uapi/scdefs.h"
 #include "version"
@@ -20,8 +21,24 @@
 static inline long ver_and_cmd(const char *key, long cmd)
 {
     uint32_t version_code = (MAJOR << 16) + (MINOR << 8) + PATCH;
-    return ((long)version_code << 32) | (0x1158 << 16) | (cmd & 0xFFFF);
+    (void)key;
+#if defined(__i386__)
+    /* ECX carries only marker + command on i386; a1..a4 stay in the normal
+     * EDX, ESI, EDI and EBP slots. Other 64-bit ABIs retain version packing. */
+    (void)version_code;
+    return (long)(0x1158u << 16) | (cmd & 0xFFFF);
+#else
+    return ((long)version_code << 32) | (0x1158L << 16) | (cmd & 0xFFFF);
+#endif
 }
+
+#if defined(__i386__)
+struct sc_kstorage_range
+{
+    int32_t offset;
+    int32_t dlen;
+};
+#endif
 
 /**
  * @brief If KernelPatch installed, @see SUPERCALL_HELLO_ECHO will echoed.
@@ -100,7 +117,7 @@ static inline uint32_t sc_k_ver(const char *key)
 static inline long sc_kp_buildtime(const char *key, char *out_buildtime, int outlen)
 {
     if (!key || !key[0]) return -EINVAL;
-    long ret = syscall(__NR_supercall, key, ver_and_cmd(key, SUPERCALL_BUILD_TIME, out_buildtime, outlen));
+    long ret = syscall(__NR_supercall, key, ver_and_cmd(key, SUPERCALL_BUILD_TIME), out_buildtime, outlen);
     return (uint32_t)ret;
 }
 
@@ -149,8 +166,13 @@ static inline long sc_su_task(const char *key, pid_t tid, struct su_profile *pro
 static inline long sc_kstorage_write(const char *key, int gid, long did, void *data, int offset, int dlen)
 {
     if (!key || !key[0]) return -EINVAL;
+#if defined(__i386__)
+    struct sc_kstorage_range range = { offset, dlen };
+    long ret = syscall(__NR_supercall, key, ver_and_cmd(key, SUPERCALL_KSTORAGE_WRITE), gid, did, data, &range);
+#else
     long ret = syscall(__NR_supercall, key, ver_and_cmd(key, SUPERCALL_KSTORAGE_WRITE), gid, did, data,
                        (((long)offset << 32) | dlen));
+#endif
     return ret;
 }
 
@@ -167,8 +189,13 @@ static inline long sc_kstorage_write(const char *key, int gid, long did, void *d
 static inline long sc_kstorage_read(const char *key, int gid, long did, void *out_data, int offset, int dlen)
 {
     if (!key || !key[0]) return -EINVAL;
+#if defined(__i386__)
+    struct sc_kstorage_range range = { offset, dlen };
+    long ret = syscall(__NR_supercall, key, ver_and_cmd(key, SUPERCALL_KSTORAGE_READ), gid, did, out_data, &range);
+#else
     long ret = syscall(__NR_supercall, key, ver_and_cmd(key, SUPERCALL_KSTORAGE_READ), gid, did, out_data,
                        (((long)offset << 32) | dlen));
+#endif
     return ret;
 }
 
@@ -199,7 +226,7 @@ static inline long sc_kstorage_list_ids(const char *key, int gid, long *ids, int
 static inline long sc_kstorage_remove(const char *key, int gid, long did)
 {
     if (!key || !key[0]) return -EINVAL;
-    long ret = syscall(__NR_supercall, key, ver_and_cmd(key, SUPERCALL_KSTORAGE_REMOVE), gid);
+    long ret = syscall(__NR_supercall, key, ver_and_cmd(key, SUPERCALL_KSTORAGE_REMOVE), gid, did);
     return ret;
 }
 
@@ -216,7 +243,7 @@ static inline long sc_set_ap_mod_exclude(const char *key, uid_t uid, int exclude
     if (exclude) {
         return sc_kstorage_write(key, KSTORAGE_EXCLUDE_LIST_GROUP, uid, &exclude, 0, sizeof(exclude));
     } else {
-        return sc_kstorage_remove(key, SUPERCALL_KSTORAGE_REMOVE, uid, gid);
+        return sc_kstorage_remove(key, KSTORAGE_EXCLUDE_LIST_GROUP, uid);
     }
 }
 
@@ -351,7 +378,7 @@ static inline long sc_su_get_all_allow_sctx(const char *key, char *out_sctx, int
 {
     if (!key || !key[0]) return -EINVAL;
     if (!out_sctx) return -EINVAL;
-    long ret = syscall(__NR_supercall, key, ver_and_cmd(key, SUPERCALL_SU_GET_ALLOW_SCTX), out_sctx);
+    long ret = syscall(__NR_supercall, key, ver_and_cmd(key, SUPERCALL_SU_GET_ALLOW_SCTX), out_sctx, sctx_len);
     return ret;
 }
 

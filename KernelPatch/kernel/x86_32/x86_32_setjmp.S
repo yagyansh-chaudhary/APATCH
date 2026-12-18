@@ -1,36 +1,39 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 
-.section .text
+.section .text, "ax"
 .globl setjmp_32
-.globl longjmp_32
-
-/* int setjmp_32(jmp_buf env) */
+.type setjmp_32, @function
 setjmp_32:
     movl 4(%esp), %eax        /* env pointer */
-    movl %ebx, (%eax)         /* save ebx */
-    movl %esi, 4(%eax)        /* save esi */
-    movl %edi, 8(%eax)        /* save edi */
-    movl %ebp, 12(%eax)       /* save ebp */
-    movl %esp, 16(%eax)       /* save esp */
-    movl 0(%esp), %ecx        /* return address */
-    movl %ecx, 20(%eax)       /* save eip */
-    xorl %eax, %eax           /* return 0 */
+    movl %ebx, 0(%eax)
+    movl %esi, 4(%eax)
+    movl %edi, 8(%eax)
+    movl %ebp, 12(%eax)
+    movl %esp, 16(%eax)       /* stack points at the saved return address */
+    movl 0(%esp), %ecx
+    movl %ecx, 20(%eax)
+    xorl %eax, %eax
     ret
+.size setjmp_32, .-setjmp_32
 
-/* void longjmp_32(jmp_buf env, int val) */
+.globl longjmp_32
+.type longjmp_32, @function
 longjmp_32:
     movl 4(%esp), %eax        /* env pointer */
-    movl 8(%esp), %edx        /* val */
-    movl (%eax), %ebx         /* restore ebx */
-    movl 4(%eax), %esi        /* restore esi */
-    movl 8(%eax), %edi        /* restore edi */
-    movl 12(%eax), %ebp       /* restore ebp */
-    movl 16(%eax), %esp       /* restore esp */
-    movl 20(%eax), %ecx       /* restore eip */
+    movl 8(%esp), %edx        /* value returned from setjmp_32 */
+    movl 0(%eax), %ebx
+    movl 4(%eax), %esi
+    movl 8(%eax), %edi
+    movl 12(%eax), %ebp
+    movl 16(%eax), %esp
+    movl 20(%eax), %ecx
+    movl %ecx, 0(%esp)        /* restore the continuation's return address */
     testl %edx, %edx
     jnz 1f
-    incl %edx                 /* if val == 0, return 1 instead */
+    movl $1, %edx             /* setjmp_32 must not return zero twice */
 1:
-    jmp *%ecx                 /* jump to saved eip */
+    movl %edx, %eax           /* longjmp value is returned in EAX, not env */
+    ret
+.size longjmp_32, .-longjmp_32
 
 .section .note.GNU-stack, "", @progbits

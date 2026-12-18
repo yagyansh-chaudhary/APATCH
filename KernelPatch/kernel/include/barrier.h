@@ -1,7 +1,7 @@
 #ifndef _KP_BARRIER_H_
 #define _KP_BARRIER_H_
 
-#ifdef CONFIG_X86_64
+#if defined(CONFIG_X86_64) || defined(CONFIG_X86_32)
 
 #define mb()  asm volatile("mfence" ::: "memory")
 #define wmb() asm volatile("sfence" ::: "memory")
@@ -24,7 +24,7 @@
         __v;                      \
     })
 
-#else /* ARM64 */
+#else /* ARM64 (not x86) */
 
 #define mb() asm volatile("dmb ish" ::: "memory")
 #define wmb() asm volatile("dmb ishst" ::: "memory")
@@ -99,6 +99,6 @@
         __u.__val;                                                                      \
     })
 
-#endif /* CONFIG_X86_64 */
+#endif /* x86 vs ARM64 */
 
 #endif

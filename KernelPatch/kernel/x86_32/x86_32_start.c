@@ -10,6 +10,7 @@
 extern setup_header_t x86_32_header;
 extern setup_preset_t x86_32_setup_preset;
 extern char _kp_blob_start[];
+extern void symbol_init(void);
 
 static inline int x86_32_check_magic(const char *magic)
 {

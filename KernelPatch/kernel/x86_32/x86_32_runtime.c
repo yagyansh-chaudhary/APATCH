@@ -201,9 +201,11 @@ int x86_32_runtime_start(setup_header_t *header, setup_preset_t *preset)
 
     uint64_t blob_size = (uint64_t)preset->kpimg_size;
     uint64_t extra_size = (uint64_t)preset->extra_size;
+    if (blob_size > 0xffffffffULL || extra_size > 0xffffffffULL || blob_size + extra_size > 0xffffffffULL)
+        return -1;
     uint64_t region_end = (uint64_t)runtime_base_addr + blob_size + extra_size;
     uint64_t extra_start = (uint64_t)runtime_base_addr + blob_size;
-    if (region_end > 0x100000000ULL || extra_start > 0xffffffffULL) return -1;
+    if (region_end >= 0x100000000ULL || extra_start > 0xffffffffULL) return -1;
 
     _kp_region_start = (uint32_t)runtime_base_addr;
     _kp_region_end = (uint32_t)region_end;
