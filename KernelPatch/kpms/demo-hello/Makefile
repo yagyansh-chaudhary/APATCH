@@ -9,9 +9,9 @@
 # hosts (the loader and kptools accept EM_X86_64 / EM_386 KPMs):
 #
 #     make            # native arch (cc)          -> hello.kpm
-#     make x86_64     # x86_64 (host gcc, -m64)   -> hello.kpm
+#     make x86_64     # x86_64 (host gcc, -m64)   -> hello.x86_64.kpm
 #     make x86_32     # i386   (-m32, needs multilib or i686-linux-gnu-gcc)
-#                     #                      -> hello.kpm
+#                     #                          -> hello.x86_32.kpm
 #
 # KPM headers come from the KernelPatch kernel tree:
 #   kernel/include            (kpmodule.h, compiler.h, ktypes.h, common.h, ...)
@@ -32,8 +32,9 @@ KDIR  := $(if $(KPM_H),$(shell printf '%s' "$(KPM_H)" | sed 's|/include/kpmodule
 endif
 
 CC      ?= cc
-CFLAGS  ?= -O2 -g0 -fno-stack-protector -fno-stack-check -fno-pie \
-           -ffreestanding -fno-builtin -nostdinc -nostdlib \
+CFLAGS  ?= -O2 -g0 -fno-stack-protector -fno-stack-check -fno-pic -fno-pie \
+           -mgeneral-regs-only -fno-common -ffreestanding -fno-builtin \
+           -fno-asynchronous-unwind-tables -fno-unwind-tables -nostdinc -nostdlib \
            -Wall -Wno-unused \
            -ffunction-sections -fdata-sections
 INCLUDES := "-I$(KDIR)/include" \
@@ -51,6 +52,8 @@ all: $(OUT)
 both: x86_64 x86_32
 
 # Native / generic target (arm64 cross toolchain via TARGET_COMPILE, or cc).
+# Keep these as unstripped relocatable links: .kpm.info, .kpm.* callbacks,
+# .symtab/.strtab, and REL(A) sections are all required by the runtime loader.
 $(OUT): $(SRC)
 	$(TARGET_COMPILE)$(CC) $(CFLAGS) $(INCLUDES) -c $(SRC) -o hello.o
 	$(TARGET_COMPILE)$(CC) -r -nostdlib -o $(OUT) hello.o

@@ -749,8 +749,6 @@ static int patch_update_x86_32(const char *kimg_path, const char *kpimg_path, co
         setup->kernel_version.patch = kallsym.version.patch;
     }
 
-    bool is_android = !!(preset->header.config_flags & CONFIG_ANDROID);
-
     if (!root_key) {
         strncpy((char *)setup->superkey, superkey, SUPER_KEY_LEN - 1);
     } else if (superkey && superkey[0]) {
@@ -762,35 +760,9 @@ static int patch_update_x86_32(const char *kimg_path, const char *kpimg_path, co
         memcpy(setup->root_superkey, digest, ROOT_SUPER_KEY_HASH_LEN);
     }
 
-    /* First, fully analyze kallsyms to populate all symbol offsets */
-    if (analyze_kallsym_info(&kallsym, image.flat, (int32_t)image.flat_size, X86, 0)) {
-        tools_loge("analyze x86_32 kallsyms failed\n");
-        free(kpimg);
-        free_x86_32_bzimage(&image);
-        return -1;
-    }
-
-    /* Populate the architecture-neutral bootstrap symbols used by the first
-       x86_32 runtime stage. They remain flat-image offsets. */
-    if (fillin_patch_config(&kallsym, image.flat, (int)image.flat_size, &setup->patch_config, 0, is_android, false)) {
-        tools_loge("fillin_patch_config failed for x86_32\n");
-        free(kpimg);
-        free_x86_32_bzimage(&image);
-        return -1;
-    }
-    if (setup->patch_config.kallsyms_lookup_name) {
-        setup->kallsyms_lookup_name_offset = (int64_t)setup->patch_config.kallsyms_lookup_name;
-    }
-    if (setup->patch_config.printk) {
-        setup->printk_offset = (int64_t)setup->patch_config.printk;
-    }
-    if (!setup->kallsyms_lookup_name_offset) {
-        tools_loge("x86_32 kernel has no usable kallsyms_lookup_name symbol\n");
-        free(kpimg);
-        free_x86_32_bzimage(&image);
-        return -1;
-    }
-
+    /* Kallsyms analysis and patch-config filling are owned by
+       inject_x86_32_kpimg_with_extra(). Running either here would mutate the
+       flat image twice and invalidate the second pass. */
     /* Process extra configs (same normalization as the x86_64 path) */
     for (int i = 0; i < extra_config_num; i++) {
         extra_config_t *config = extra_configs + i;
@@ -1296,24 +1268,11 @@ int unpatch_img(const char *kimg_path, const char *out_path)
     free(probe);
     if (x86_bzimage) {
         set_log_enable(true);
-        /* Probe the patched image for an x86_32 preset to pick the loader. */
+        /* A successful ELF32 load selects the i386 path. remove_x86_32_kpimg()
+           performs the complete blob-base/interior-preset validation instead
+           of assuming that the KP magic sits at the blob's flat base. */
         x86_32_bzimage_t image32;
-        bool is32 = false;
         if (!load_x86_32_bzimage(kimg_path, &image32)) {
-            char magic[MAGIC_LEN] = KP_MAGIC;
-            for (size_t off = 0; off + sizeof(preset_t) <= image32.flat_size; off++) {
-                if (!memcmp(image32.flat + off, magic, MAGIC_LEN)) {
-                    preset_t *cand = (preset_t *)(image32.flat + off);
-                    if ((cand->header.config_flags & CONFIG_FLAG_X86_32) &&
-                        (uint64_t)cand->setup.setup_offset == off) {
-                        is32 = true;
-                        break;
-                    }
-                }
-            }
-            if (!is32) free_x86_32_bzimage(&image32);
-        }
-        if (is32) {
             int rc = remove_x86_32_kpimg(&image32);
             if (!rc) rc = write_x86_32_bzimage(&image32, out_path);
             free_x86_32_bzimage(&image32);

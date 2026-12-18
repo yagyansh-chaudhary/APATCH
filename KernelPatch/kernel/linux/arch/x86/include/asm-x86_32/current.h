@@ -22,6 +22,7 @@ struct thread_info;
 /* per-cpu link offset of current_task in the per-cpu area;
  * resolved at boot by the runtime, zero until then */
 extern uint32_t x86_pcpu_current_off;
+extern bool x86_pcpu_current_resolved;
 
 /* struct-offset globals shared with ksyms/task_cred.c */
 extern int thread_size;
@@ -42,7 +43,7 @@ static inline struct thread_info *current_thread_info_sp()
 static inline struct task_struct *get_current(void)
 {
     struct task_struct *tsk = 0;
-    if (x86_pcpu_current_off) {
+    if (x86_pcpu_current_resolved) {
         uint32_t off = x86_pcpu_current_off;
         __asm__ volatile("movl %%fs:(%1), %0" : "=r"(tsk) : "r"(off) : "memory");
     }
@@ -99,7 +100,7 @@ static inline struct task_ext *get_current_task_ext()
 static inline const struct task_struct *override_current(struct task_struct *task)
 {
     struct task_struct *old = 0;
-    if (x86_pcpu_current_off) {
+    if (x86_pcpu_current_resolved) {
         uint32_t off = x86_pcpu_current_off;
         __asm__ volatile("movl %%fs:(%1), %0" : "=r"(old) : "r"(off) : "memory");
         __asm__ volatile("movl %0, %%fs:(%1)" : : "r"(task), "r"(off) : "memory");
@@ -109,7 +110,7 @@ static inline const struct task_struct *override_current(struct task_struct *tas
 
 static inline void revert_current(const struct task_struct *old)
 {
-    if (x86_pcpu_current_off) {
+    if (x86_pcpu_current_resolved) {
         uint32_t off = x86_pcpu_current_off;
         __asm__ volatile("movl %0, %%fs:(%1)" : : "r"(old), "r"(off) : "memory");
     }

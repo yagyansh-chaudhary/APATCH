@@ -97,7 +97,7 @@ All planned minimal-initramfs Bliss core gates now pass: base HELLO/SU/runtime K
 
 ## 5. Native i386 implementation in flight
 
-The audit confirmed the old i386 code was scaffold, not near-complete. Five module implementations have returned with isolated checks; KPM and final cross-review/integration remain. See `porting/reports/x86-32-stage1-module-status.md`. No full-payload or patched-i386 runtime result is claimed.
+All six stage-1 module implementations returned. The clean integrated payload builds with 671 relative relocations, no undefined/TEXTREL, raw `_kp_end=811520`, and correct kptools recognition. Shared-width/current fixes and x86_64/Bliss regressions pass. Stage-2 Debian kallsyms/codec/placement, current/cred, SU lifecycle and final review are in flight. See `porting/reports/x86-32-stage1-module-status.md`. No patched-i386 runtime result is claimed.
 
 - **Bootstrap:** Makefile/linker/entry/runtime/predata; pre-C self-relocation, full raw BSS, predata/symbol init, correct flat-to-VA math and extents.
 - **Injector:** `tools/x86_32.c`; remove OOB second copy, repair list/unpatch blob-base-vs-header-offset validation and extras bounds.

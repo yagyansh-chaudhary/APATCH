@@ -98,6 +98,8 @@ static inline uint32_t x86_32_read_cr3(void)
 
 uint32_t x86_pcpu_current_off = 0;
 KP_EXPORT_SYMBOL(x86_pcpu_current_off);
+bool x86_pcpu_current_resolved = false;
+KP_EXPORT_SYMBOL(x86_pcpu_current_resolved);
 uint32_t stack_in_task_offset = 0;
 KP_EXPORT_SYMBOL(stack_in_task_offset);
 uint32_t thread_size = 0;

@@ -46,7 +46,19 @@
 3. Remove duplicate i386 kallsyms analysis/fill in `tools/patch.c` and fix its unpatch architecture probe for interior presets.
 4. Repair i386 kallsyms marker/fallback handling for Debian `CONFIG_KALLSYMS_ALL=n`.
 5. Add a proven-safe large-payload placement and codec-preserving XZ repack for Debian; do not emit gzip for the stock XZ-only kernel.
-6. Finish KPM module/relocation integration and independent cross-module review.
-7. Run the normal full build, static ABI/ELF checks, host sanitizer tests, stock-negative QEMU, then the staged patched runtime ladder.
+6. ~~Finish KPM module/relocation integration~~ KPM implementation returned with 19 focused relocation checks and is included in the integrated build.
+7. Continue independent cross-module review and stage-2 Debian kallsyms/codec/placement, current/cred and SU-lifecycle work.
+
+## Integration update
+
+- Standardized `_kp_*` declarations to `uint32_t` only under `CONFIG_X86_32`; other architectures retain `uint64_t`.
+- Added an explicit current-resolution flag in both i386 current headers and the runtime; zero is no longer the unresolved sentinel.
+- Removed duplicate i386 kallsyms mutation in `tools/patch.c` and replaced the wrong unpatch probe with validated i386 removal.
+- Clean integrated rebuild: **671 R_386_RELATIVE**, no undefined symbols/TEXTREL, raw `_kp_end=811520`.
+- `kptools -l -k kpimg-x86_32` recognizes `arch=x86_32` with the corrected serialized preset.
+- Final demo KPM builds with only `R_386_32` and `R_386_PC32`; metadata reports version 1.0.0.
+- x86_64 clean rebuild and 538/538 relocation regression pass.
+- Fresh Bliss run with final shared code and final demo KPM passes HELLO/SU/runtime KPM (`bliss-zenith-v6-shared-regression.log`).
+- New freestanding i386 stock harness reports `I386_KPTEST: STOCK_NEGATIVE_HELLO_OK` and powers down cleanly.
 
 No native patched i386 boot, HELLO, SU or KPM result is claimed by this checkpoint.

@@ -30,19 +30,29 @@ extern void _kp_data_start();
 extern void _kp_data_end();
 extern void _kp_end();
 
+#ifdef CONFIG_X86_32
+extern uint32_t _kp_hook_start;
+extern uint32_t _kp_hook_end;
+extern uint32_t _kp_extra_start;
+extern uint32_t _kp_extra_end;
+extern uint32_t _kp_rox_start;
+extern uint32_t _kp_rox_end;
+extern uint32_t _kp_rw_start;
+extern uint32_t _kp_rw_end;
+extern uint32_t _kp_region_start;
+extern uint32_t _kp_region_end;
+#else
 extern uint64_t _kp_hook_start;
 extern uint64_t _kp_hook_end;
-
 extern uint64_t _kp_extra_start;
 extern uint64_t _kp_extra_end;
-
 extern uint64_t _kp_rox_start;
 extern uint64_t _kp_rox_end;
 extern uint64_t _kp_rw_start;
 extern uint64_t _kp_rw_end;
-
 extern uint64_t _kp_region_start;
 extern uint64_t _kp_region_end;
+#endif
 
 static inline bool is_kp_text_area(unsigned long addr)
 {
