@@ -1,0 +1,73 @@
+stock   wsl2-kernel.bzImage  size=15377408
+patched rtB-fit.bzImage  size=15377408
+
+== differing byte ranges: 58332 raw, 5 merged (gap<=16) ==
+  0x0042cd - 0x0043a6  (217 bytes)
+  0x0043b9 - 0x005ac1  (5896 bytes)
+  0x005b34 - 0x005b3f  (11 bytes)
+  0x005bed - 0x005e72  (645 bytes)
+  0x005f65 - 0xe9bb72  (15293453 bytes)
+
+== setup header field comparison ==
+  offset size field                        stock                patched              same?
+0x000000  497 boot_code[0x000-0x1f1)       4d5a00000000000...   4d5a00000000000...   SAME
+0x0001f1    1 setup_sects                  31                   31                   SAME
+0x0001f2    4 syssize (paragraphs)         2789212161           2789212161           SAME
+0x0001f6    2 swap_dev                     14                   14                   SAME
+0x0001f8    2 ram_size                     0                    0                    SAME
+0x0001fa    2 vid_mode                     65535                65535                SAME
+0x0001fc    2 root_dev                     0                    0                    SAME
+0x0001fe    2 boot_flag                    43605                43605                SAME
+0x000200    2 jump                         27371                27371                SAME
+0x000202    4 magic (HdrS)                 48647253             48647253             SAME
+0x000206    2 version                      527                  527                  SAME
+0x000208    4 realmode_swtch               0                    0                    SAME
+0x00020c    2 start_sys_seg                4096                 4096                 SAME
+0x00020e    2 kernel_version               14176                14176                SAME
+0x000210    1 type_of_loader               0                    0                    SAME
+0x000211    1 loadflags                    1                    1                    SAME
+0x000212    2 setup_move_size              32768                32768                SAME
+0x000214    4 code32_start                 1048576              1048576              SAME
+0x000218    4 ramdisk_image                0                    0                    SAME
+0x00021c    4 ramdisk_size                 0                    0                    SAME
+0x000220    4 bootsect_kludge              0                    0                    SAME
+0x000224    2 heap_end_ptr                 20576                20576                SAME
+0x000226    1 ext_loader_ver               0                    0                    SAME
+0x000227    1 ext_loader_type              0                    0                    SAME
+0x000228    4 cmd_line_ptr                 0                    0                    SAME
+0x00022c    4 initrd_addr_max              2147483647           2147483647           SAME
+0x000230    4 kernel_alignment             16777216             16777216             SAME
+0x000234    1 relocatable_kernel           1                    1                    SAME
+0x000235    1 min_alignment                21                   21                   SAME
+0x000236    2 xloadflags                   123                  123                  SAME
+0x000238    4 cmdline_size                 2047                 2047                 SAME
+0x00023c    4 hardware_subarch             0                    0                    SAME
+0x000240    8 hardware_subarch_data        0                    0                    SAME
+0x000248    4 payload_offset               708                  708                  SAME
+0x00024c    4 payload_length               15300782             15300782             SAME
+0x000250    8 setup_data                   0                    0                    SAME
+0x000258    8 pref_address                 16777216             16777216             SAME
+0x000260    4 init_size                    44343296             44343296             SAME
+0x000264    4 handover_offset              15334790             15334790             SAME
+0x000268    4 kernel_info_offset           15353600             15353600             SAME
+
+DIFFERING FIELDS: NONE
+
+[stock] setup_sects=31 -> setup header ends 0x4000; payload_offset_field=0x2c4 -> payload file offset 0x42c4; payload_length=0xe978ae; payload_end=0xe9bb72; file_size=0xeaa400; trailer_after_payload=0xe88e bytes
+[stock] first 8 bytes at payload: 1f8b080000000000
+[stock] gap 0x4000-0x42c4 (708 B): all-zero=False head=fcfa8da6e8010000e8000000005d83ed
+[stock] trailer 0xe9bb72-end (59534 B): all-zero=False head=000000000000000000000000000031c0 tail=00000000000000000000000000000000
+
+[patched] setup_sects=31 -> setup header ends 0x4000; payload_offset_field=0x2c4 -> payload file offset 0x42c4; payload_length=0xe978ae; payload_end=0xe9bb72; file_size=0xeaa400; trailer_after_payload=0xe88e bytes
+[patched] first 8 bytes at payload: 1f8b080000000000
+[patched] gap 0x4000-0x42c4 (708 B): all-zero=False head=fcfa8da6e8010000e8000000005d83ed
+[patched] trailer 0xe9bb72-end (59534 B): all-zero=False head=000000000000000000000000000031c0 tail=00000000000000000000000000000000
+
+trailer identical stock vs patched: True
+setup header+gap (0x0-0x42c4) identical: True
+
+[stock] payload gzip header: magic=1f8b cm=8 flg=00 mtime=00000000 xfl=02 os=03
+[stock] gzip decompress OK: 43706248 bytes, head=7f454c4602010100
+
+[patched] payload gzip header: magic=1f8b cm=8 flg=00 mtime=00000000 xfl=02 os=ff
+[patched] gzip decompress OK: 43706248 bytes, head=7f454c4602010100

@@ -1,0 +1,14 @@
+APatch x86/x86_64 port — release manifest
+Generated: 2026-11-08 09:07:56 UTC
+Source build dir: /home/yash/Downloads/APATCH/porting/build
+NOTE: all artifacts are UNSIGNED. See SIGNING.md for signing/verification.
+
+FILE                                    BYTES  SHA256
+----                                    -----  ------
+kpimg-x86                              234344  835f85124c1221bc509a46ee807f44df1b262b17fcae81065dbce1098351b3f0
+kpimg-x86_32                           500096  1deac2141d61201942bcc538c6bfd68fc0ed8b66edd9e468c635be2da3d0e0c9
+kptools-linux-x86_64                  1233880  a54176ac54d071bbbc3e8b95e16ee2fa878fc6f1db0c2a9f39b46e19d2e9a571
+kptools                                753888  d417f8b6027d36c5a4c0a8030a1aa27fa32106dd56108efcdb1991cce26126ed
+kptools-x86port                        792744  a82ed73d0a14b8d5296fbd6c57a81b9bbd3adf4988edde029b8265f5825c6417
+kpms/demo-hello-x86_32.kpm               2948  8b53ba8b999e94d8be2b5f16975489d2d5e73fc64a4cac400589fec5a3fe9583
+kpms/demo-hello-x86_64.kpm               4160  8a4937593c5b9f209ed1100d40b68cfb46cfefca2367ce17a38712f593518f30

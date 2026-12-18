@@ -1,0 +1,3 @@
+#!/usr/bin/env sh
+# Test shim: force the in-process zstd fallback in kptools.
+exit 1

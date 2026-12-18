@@ -1,0 +1,15 @@
+APatch x86/x86_64 port — release manifest
+Generated: 2026-12-15 14:17:33 UTC
+Source build dir: /c/Users/yash/Desktop/APATCH/porting/build
+NOTE: all artifacts are UNSIGNED. See SIGNING.md for signing/verification.
+
+FILE                                    BYTES  SHA256
+----                                    -----  ------
+kpimg-x86                              720632  1bfc6fd8857afd42833c91acada8488238233a8d8978681ee3afb0fbb8b2a4ab
+kpimg-x86_32                           504132  397ef7633c5c14fa384ed637bcc5a32e8dd748fc857e9d9b72a6beaf4e0414c8
+kpuser.zip                               5448  505adde9ae6b1e735bd5e937d45c170578a6a9392fc2bbbdc4d3866aa28dcdb0
+kptools-android-x86_64                6242928  e3cf36bf7019bcdf8ee055e2435ac8370e9a5fe449e4e19765151cc23e6d59ee
+kptools-msys.exe                      1351183  150dc24559deeaac91d814bf6f41d9ef7248b4af2f5b5d1876683e6b10db1767
+kpimg-x86_64                           720632  1bfc6fd8857afd42833c91acada8488238233a8d8978681ee3afb0fbb8b2a4ab
+kpms/demo-hello-x86_32.kpm               2540  87258c8aab58c2cc46e7d13a8e62d6c6234d760eb7f572bc7d3bc807e70fad51
+kpms/demo-hello-x86_64.kpm               3496  281d1f48a3b45b646f6a5d808369f81f11ad9abe8ff24ba2f5e0b834917e1fda

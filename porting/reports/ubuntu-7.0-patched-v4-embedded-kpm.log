@@ -1,0 +1,885 @@
+[    0.000000] KP x86: entry reached (pre-validation)
+[    0.000000] KP x86: preset OK, entering runtime
+[    0.000000] KP KP x86: applied 539 relocations at base ffffffffa52bc7f0
+[    0.000000] KP KP x86 stage6: trinity up, kallsyms ffffffffa40f6920 printk ffffffffa4062e30 vsnprintf ffffffffa528b930
+[    0.000000] KP KP x86: page_offset_base symbol ffffffffa5c316a8
+[    0.000000] KP KP x86 stage6: syms up, pcpu gs-offset 0 page_off ffff888000000000 cr3 55c20000
+[    0.000000] KP KP x86 stage6: pa 23c00000 hook extents ffffffffa52e1310-ffffffffa52f9310
+[    0.000000] KP KP x86: runtime up (kernel 70000, kp d09), kallsyms at ffffffffa40f6920, current off 0
+[    0.000000] KP KP x86: kernel va ffffffffa3c00000 pa 23c00000, page offset ffff888000000000, rox ffffffffa52f9c20-ffffffffa5339c20
+[    0.000000] KP KP x86: predata_init done
+[    0.000000] KP Symbol: ffffffffa5359c50, ffffffffa535bd50
+[    0.000000] KP export check: printk ffffffffa535c308, kpver ffffffffa535c31c
+[    0.000000] KP KP x86: symbol_init done
+[    0.000000] KP sys_call_table addr: ffffffffa5400480
+[    0.000000] KP compat_sys_call_table addr: 0
+[    0.000000] KP syscall config_compat: 0
+[    0.000000] KP syscall has_wrapper: 1
+[    0.000000] [+] KP D panic addr: ffffffffa3f8fa60
+[    0.000000] KP hook panic rc: 0
+[    0.000000] KP event: paging-init
+[    0.000000] KP hook rest_init rc: 0
+[    0.000000] KP hook kernel_init rc: 0
+[    0.000000] KP hook free_init_pages rc: 0, memory setters 0/1/1
+[    0.000000] KP hook set_memory_ro rc: 0
+[    0.000000] KP hook set_memory_nx rc: 0
+[    0.000000] KP hook set_memory_np rc: 0
+[    0.000000] KP hook set_memory_rox rc: 0
+[    0.000000] KP hook set_memory_np_noalias rc: 0
+[    0.000000] KP hook free_kernel_image_pages rc: 0
+[    0.000000] KP payload preserve extent: ffffffffa52bc7f0-ffffffffa536d598
+[    0.000000] KP KP x86: patch done: 0
+[    0.000000] Linux version 7.0.0-44-generic (buildd@lcy02-amd64-109) (x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #44~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Tue Nov 10 20:33:11 UTC 2 (Ubuntu 7.0.0-44.44~24.04.1-generic 7.0.14)
+[    0.000000] Command line: console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 loglevel=7 panic=-1 noapic
+[    0.000000] KERNEL supported cpus:
+[    0.000000]   Intel GenuineIntel
+[    0.000000]   AMD AuthenticAMD
+[    0.000000]   Hygon HygonGenuine
+[    0.000000]   Centaur CentaurHauls
+[    0.000000]   zhaoxin   Shanghai  
+[    0.000000] BIOS-provided physical RAM map:
+[    0.000000] BIOS-e820: [mem 0x0000000000000000-0x000000000009fbff]  System RAM
+[    0.000000] BIOS-e820: [mem 0x000000000009fc00-0x000000000009ffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x00000000000a0000-0x00000000000effff]
+[    0.000000] BIOS-e820: [mem 0x00000000000f0000-0x00000000000fffff]  device reserved
+[    0.000000] BIOS-e820: [mem 0x0000000000100000-0x000000007ffdefff]  System RAM
+[    0.000000] BIOS-e820: [mem 0x000000007ffdf000-0x000000007fffffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x0000000080000000-0x00000000afffffff]
+[    0.000000] BIOS-e820: [mem 0x00000000b0000000-0x00000000bfffffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x00000000c0000000-0x00000000fed1bfff]
+[    0.000000] BIOS-e820: [mem 0x00000000fed1c000-0x00000000fed1ffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x00000000fed20000-0x00000000fffbffff]
+[    0.000000] BIOS-e820: [mem 0x00000000fffc0000-0x00000000ffffffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x0000000100000000-0x000000fcffffffff]
+[    0.000000] BIOS-e820: [mem 0x000000fd00000000-0x000000ffffffffff]  device reserved
+[    0.000000] printk: legacy bootconsole [earlyser0] enabled
+[    0.000000] NX (Execute Disable) protection: active
+[    0.000000] APIC: Static calls initialized
+[    0.000000] SMBIOS 2.8 present.
+[    0.000000] DMI: QEMU Standard PC (Q35 + ICH9, 2009), BIOS rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org 04/01/2014
+[    0.000000] DMI: Memory slots populated: 1/1
+[    0.000000] tsc: Fast TSC calibration using PIT
+[    0.000000] tsc: Detected 1991.984 MHz processor
+[    0.022400] AGP: No AGP bridge found
+[    0.023017] last_pfn = 0x7ffdf max_arch_pfn = 0x400000000
+[    0.024373] MTRR map: 4 entries (3 fixed + 1 variable; max 19), built from 8 variable MTRRs
+[    0.025060] x86/PAT: Configuration [0-7]: WB  WC  UC- UC  WB  WP  UC- WT  
+Memory KASLR using RDTSC...
+[    0.063045] found SMP MP-table at [mem 0x000f54c0-0x000f54cf]
+[    0.073194] RAMDISK: [mem 0x7ffcf000-0x7ffcffff]
+[    0.074058] ACPI: Early table checksum verification disabled
+[    0.075105] ACPI: RSDP 0x00000000000F52E0 000014 (v00 BOCHS )
+[    0.075827] ACPI: RSDT 0x000000007FFE238F 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.077334] ACPI: FACP 0x000000007FFE217F 0000F4 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.078703] ACPI: DSDT 0x000000007FFE0040 00213F (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.079187] ACPI: FACS 0x000000007FFE0000 000040
+[    0.079500] ACPI: APIC 0x000000007FFE2273 000080 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.079901] ACPI: HPET 0x000000007FFE22F3 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.080327] ACPI: MCFG 0x000000007FFE232B 00003C (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.080759] ACPI: WAET 0x000000007FFE2367 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.081340] ACPI: Reserving FACP table memory at [mem 0x7ffe217f-0x7ffe2272]
+[    0.081651] ACPI: Reserving DSDT table memory at [mem 0x7ffe0040-0x7ffe217e]
+[    0.081936] ACPI: Reserving FACS table memory at [mem 0x7ffe0000-0x7ffe003f]
+[    0.082218] ACPI: Reserving APIC table memory at [mem 0x7ffe2273-0x7ffe22f2]
+[    0.082502] ACPI: Reserving HPET table memory at [mem 0x7ffe22f3-0x7ffe232a]
+[    0.082782] ACPI: Reserving MCFG table memory at [mem 0x7ffe232b-0x7ffe2366]
+[    0.083064] ACPI: Reserving WAET table memory at [mem 0x7ffe2367-0x7ffe238e]
+[    0.087771] No NUMA configuration found
+[    0.087981] Faking a node at [mem 0x0000000000000000-0x000000007ffdefff]
+[    0.089522] NODE_DATA(0) allocated [mem 0x7ffa4280-0x7ffcefff]
+[    0.093051] ACPI: PM-Timer IO Port: 0x608
+[    0.093896] ACPI: LAPIC_NMI (acpi_id[0xff] dfl dfl lint[0x1])
+[    0.094261] ACPI: Skipping IOAPIC probe due to 'noapic' option.
+[    0.094560] ACPI: Using ACPI for processor (LAPIC) configuration information
+[    0.094909] ACPI: HPET id: 0x8086a201 base: 0xfed00000
+[    0.095561] Intel MultiProcessor Specification v1.4
+[    0.096078] MPTABLE: OEM ID: BOCHSCPU
+[    0.096283] MPTABLE: Product ID: 0.1         
+[    0.096490] MPTABLE: APIC at: 0xFEE00000
+[    0.097458] IOAPIC[0]: apic_id 0, version 32, address 0xfec00000, GSI 0-23
+[    0.098237] CPU topo: Max. logical packages:   1
+[    0.098495] CPU topo: Max. logical nodes:      1
+[    0.098706] CPU topo: Num. nodes per package:  1
+[    0.099027] CPU topo: Max. logical dies:       1
+[    0.099236] CPU topo: Max. dies per package:   1
+[    0.099504] CPU topo: Max. threads per core:   1
+[    0.099915] CPU topo: Num. cores per package:     2
+[    0.100146] CPU topo: Num. threads per package:   2
+[    0.100382] CPU topo: Allowing 2 present CPUs plus 0 hotplug CPUs
+[    0.102421] PM: hibernation: Registered nosave memory: [mem 0x00000000-0x00000fff]
+[    0.102883] PM: hibernation: Registered nosave memory: [mem 0x0009f000-0x000fffff]
+[    0.103464] [gap 0xc0000000-0xfed1bfff] available for PCI devices
+[    0.103829] Booting paravirtualized kernel on bare hardware
+[    0.104501] clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1910969940391419 ns
+[    0.108629] Zone ranges:
+[    0.108810]   DMA      [mem 0x0000000000001000-0x0000000000ffffff]
+[    0.109207]   DMA32    [mem 0x0000000001000000-0x000000007ffdefff]
+[    0.109482]   Normal   empty
+[    0.109655]   Device   empty
+[    0.109818] Movable zone start for each node
+[    0.110048] Early memory node ranges
+[    0.110247]   node   0: [mem 0x0000000000001000-0x000000000009efff]
+[    0.110689]   node   0: [mem 0x0000000000100000-0x000000007ffdefff]
+[    0.111229] Initmem setup node 0 [mem 0x0000000000001000-0x000000007ffdefff]
+[    0.113161] On node 0, zone DMA: 1 pages in unavailable ranges
+[    0.113891] On node 0, zone DMA: 97 pages in unavailable ranges
+[    0.144877] On node 0, zone DMA32: 33 pages in unavailable ranges
+[    0.146669] setup_percpu: NR_CPUS:8192 nr_cpumask_bits:2 nr_cpu_ids:2 nr_node_ids:1
+[    0.149490] percpu: Embedded 85 pages/cpu s225280 r8192 d114688 u1048576
+[    0.152708] Kernel command line: console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 loglevel=7 panic=-1 noapic
+[    0.155832] printk: log buffer data + meta data: 262144 + 1114112 = 1376256 bytes
+[    0.157624] Dentry cache hash table entries: 262144 (order: 9, 2097152 bytes, linear)
+[    0.158601] Inode-cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+[    0.164322] AGP: Checking aperture...
+[    0.166908] AGP: No AGP bridge found
+[    0.169367] Fallback order for Node 0: 0 
+[    0.170235] Built 1 zonelists, mobility grouping on.  Total pages: 524157
+[    0.170794] Policy zone: DMA32
+[    0.171897] mem auto-init: stack:all(zero), heap alloc:on, heap free:off
+[    0.485629] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=2, Nodes=1
+Poking KASLR using RDTSC...
+[    0.504524] ------------[ cut here ]------------
+[    0.504942] WARNING: arch/x86/kernel/ftrace.c:105 at ftrace_verify_code+0x49/0x90, CPU#0: swapper/0
+[    0.506035] Modules linked in:
+[    0.506860] CPU: 0 UID: 0 PID: 0 Comm: swapper Not tainted 7.0.0-44-generic #44~24.04.1-Ubuntu PREEMPT(undef) 
+[    0.507361] Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org 04/01/2014
+[    0.508100] RIP: 0010:ftrace_verify_code+0x49/0x90
+[    0.508413] Code: 03 48 89 45 f0 31 c0 c7 45 eb 00 00 00 00 c6 45 ef 00 e8 fa df 39 00 48 85 c0 75 40 8b 03 39 45 eb 74 2c 48 89 1d cf 30 24 03 <0f> 0b b8 ea ff ff ff 48 8b 55 f0 65 48 2b 15 7c 8b 0f 03 75 26 48
+[    0.509355] RSP: 0000:ffffffffa6603dd8 EFLAGS: 00010003
+[    0.509667] RAX: 00000000fea68be8 RBX: ffffffffa70bf648 RCX: 0000000000000000
+[    0.509972] RDX: 0000000000000000 RSI: 0000000000000000 RDI: 0000000000000000
+[    0.510273] RBP: ffffffffa6603df0 R08: 000000000000441f R09: ffff8d8ac10d3d00
+[    0.510579] R10: 0000000000000000 R11: 0000000000001000 R12: ffffffffa3f5aa80
+[    0.510878] R13: ffffffffa54068ca R14: 0000000000000cf6 R15: ffff8d8ac110cf60
+[    0.511243] FS:  0000000000000000(0000) GS:ffff8d8b96bdb000(0000) knlGS:0000000000000000
+[    0.511586] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    0.511839] CR2: ffff8d8b16601000 CR3: 0000000055644000 CR4: 00000000000000b0
+[    0.512332] Call Trace:
+[    0.512981]  <TASK>
+[    0.513598]  ftrace_modify_code_direct+0x14/0x70
+[    0.513991]  ftrace_make_nop+0x46/0x90
+[    0.514186]  ftrace_process_locs+0x21a/0x670
+[    0.514437]  ftrace_init+0x58/0x180
+[    0.514618]  start_kernel+0x20e/0x510
+[    0.514807]  x86_64_start_reservations+0x18/0x30
+[    0.515020]  x86_64_start_kernel+0x106/0x150
+[    0.515228]  ? soft_restart_cpu+0x14/0x14
+[    0.515429]  common_startup_64+0x13e/0x141
+[    0.515714]  </TASK>
+[    0.515915] ---[ end trace 0000000000000000 ]---
+[    0.516459] ------------[ ftrace bug ]------------
+[    0.516690] ftrace failed to modify 
+[    0.516717] [<ffffffffa3f5aa80>] free_init_pages+0x0/0x90
+[    0.517320]  actual:   e9:0b:58:36:01
+[    0.517815]  expected: e8:8b:a6:fe:ff
+[    0.518121] Initializing ftrace call sites
+[    0.518353] ftrace record flags: 0
+[    0.518530]  (0)    
+[    0.518530]  expected tramp: ffffffffa3f45130
+[    0.518993] ------------[ cut here ]------------
+[    0.519195] WARNING: kernel/trace/ftrace.c:2269 at ftrace_bug+0x10d/0x2d0, CPU#0: swapper/0
+[    0.519547] Modules linked in:
+[    0.519823] CPU: 0 UID: 0 PID: 0 Comm: swapper Tainted: G        W           7.0.0-44-generic #44~24.04.1-Ubuntu PREEMPT(undef) 
+[    0.520380] Tainted: [W]=WARN
+[    0.520534] Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org 04/01/2014
+[    0.520979] RIP: 0010:ftrace_bug+0x10d/0x2d0
+[    0.521177] Code: 07 00 e8 96 30 f0 ff 41 f6 44 24 0b 08 0f 85 1d 01 00 00 4c 89 e7 e8 a2 fc ff ff 48 c7 c7 c3 0b bc a5 48 89 c6 e8 73 30 f0 ff <0f> 0b c7 05 cf 8e 96 02 01 00 00 00 c7 05 d5 8e 96 02 00 00 00 00
+[    0.521876] RSP: 0000:ffffffffa6603e10 EFLAGS: 00010046
+[    0.522110] RAX: 0000000000000022 RBX: 00000000ffffffea RCX: 0000000000000000
+[    0.522397] RDX: 0000000000000000 RSI: 0000000000000000 RDI: 0000000000000000
+[    0.522712] RBP: ffffffffa6603e28 R08: 0000000000000000 R09: 0000000000000000
+[    0.523025] R10: 0000000000000000 R11: 0000000000000000 R12: ffff8d8ac110cf60
+[    0.523342] R13: ffffffffa3f5aa80 R14: 0000000000000cf6 R15: ffff8d8ac110cf60
+[    0.523625] FS:  0000000000000000(0000) GS:ffff8d8b96bdb000(0000) knlGS:0000000000000000
+[    0.523941] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    0.524173] CR2: ffff8d8b16601000 CR3: 0000000055644000 CR4: 00000000000000b0
+[    0.524455] Call Trace:
+[    0.524593]  <TASK>
+[    0.524713]  ftrace_process_locs+0x235/0x670
+[    0.524940]  ftrace_init+0x58/0x180
+[    0.525112]  start_kernel+0x20e/0x510
+[    0.525298]  x86_64_start_reservations+0x18/0x30
+[    0.525507]  x86_64_start_kernel+0x106/0x150
+[    0.525702]  ? soft_restart_cpu+0x14/0x14
+[    0.525893]  common_startup_64+0x13e/0x141
+[    0.526123]  </TASK>
+[    0.526233] ---[ end trace 0000000000000000 ]---
+[    0.527992] ftrace: allocating 64047 entries in 252 pages
+[    0.528280] ftrace: allocated 252 pages with 6 groups
+[    0.547313] Dynamic Preempt: lazy
+[    0.554304] rcu: Preemptible hierarchical RCU implementation.
+[    0.554636] rcu: 	RCU restricting CPUs from NR_CPUS=8192 to nr_cpu_ids=2.
+[    0.555112] 	Trampoline variant of Tasks RCU enabled.
+[    0.555338] 	Rude variant of Tasks RCU enabled.
+[    0.555538] 	Tracing variant of Tasks RCU enabled.
+[    0.555959] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+[    0.556306] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=2
+[    0.558866] RCU Tasks: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+[    0.559262] RCU Tasks Rude: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+[    0.606662] NR_IRQS: 524544, nr_irqs: 440, preallocated irqs: 16
+[    0.624233] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.625559] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+[    0.637209] Console: colour VGA+ 80x25
+[    0.640744] printk: console [ttyS0] enabled
+[    0.640744] printk: console [ttyS0] enabled
+[    0.643597] printk: legacy bootconsole [earlyser0] disabled
+[    0.643597] printk: legacy bootconsole [earlyser0] disabled
+[    0.647719] ACPI: Core revision 20251212
+[    0.658200] ACPI: setting ELCR to 0200 (from 0c00)
+[    0.659678] clocksource: hpet: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604467 ns
+[    0.667360] APIC: Switch to symmetric I/O mode setup
+[    0.668841] Not enabling interrupt remapping due to skipped IO-APIC setup
+[    0.671204] clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x396d33ce014, max_idle_ns: 881590412729 ns
+[    0.672682] Calibrating delay loop (skipped), value calculated using timer frequency.. 3983.96 BogoMIPS (lpj=1991984)
+[    0.683955] Last level iTLB entries: 4KB 512, 2MB 255, 4MB 127
+[    0.684329] Last level dTLB entries: 4KB 512, 2MB 255, 4MB 127, 1GB 0
+[    0.686927] mitigations: Enabled attack vectors: user_kernel, user_user, guest_host, guest_guest, SMT mitigations: auto
+[    0.689788] Spectre V2 : Mitigation: Retpolines
+[    0.690645] Spectre V1 : Mitigation: usercopy/swapgs barriers and __user pointer sanitization
+[    0.691694] Spectre V2 : Spectre v2 / SpectreRSB: Filling RSB on context switch and VMEXIT
+[    0.701634] x86/fpu: x87 FPU will use FXSAVE
+[    1.521937] Freeing SMP alternatives memory: 56K
+[    1.526930] pid_max: default: 32768 minimum: 301
+[    1.558215] landlock: Up and running.
+[    1.558299] Yama: becoming mindful.
+[    1.567215] AppArmor: AppArmor initialized
+[    1.567435] AppArmor: AppArmor secmark mediation reserved: ready to be enabled
+[    1.571215] LSM support for eBPF active
+[    1.584215] Mount-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[    1.584475] Mountpoint-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[    1.616748] VFS: Finished mounting rootfs on nullfs
+[    1.671215] KP entering init ...
+[    1.674215] KP KP x86: current sym ffffffffa703d018, percpu start ffffffffa7025000, cpu0 delta ffff8d8b96bdb000, gs ffff8d8b96bdb000/0, live slot ffff8d8b3dc18018, offset ffffffffa703d018
+[    1.675579] KP x86 current: resolved 1, gs offset ffffffffa703d018
+[    1.676363] KP hotpatch_init done: 0
+[    1.677296] KP no symbol for pass kcfi (preset and runtime kallsyms both empty)
+[    1.678294] KP if CONFIG_CFI_CLANG is enabled (Android 13+ GKI common), every kCFI mismatch on KP memory will panic -> random reboots
+[    1.679366] KP bypass_kcfi done: 0
+[    1.684363] KP syscall dispatcher: hooked x64_sys_call at ffffffffa3e8e4a0 (skip_origin supported), global syscall hook enabled
+[    1.686380] KP current: 
+[    1.686799] KP     sp_el0: 0
+[    1.687299] KP     sp: ffffffffa6603d70
+[    1.688087] KP     init_task addr lookup: ffffffffa6613480
+[    1.688308] KP     init_thread_union addr lookup: ffffffffa6600000
+[    1.689352] KP     init stack end: ffffffffa6600000
+[    1.690338] KP     thread_size: 4000
+[    1.690876] KP     stack_end_offset: 0
+[    1.691797] KP     thread_info_in_task: 1
+[    1.692394] KP     comm_offset of task: ffffffff
+[    1.693397] KP     stack offset of task: 20
+[    1.694289] KP struct task_struct: 
+[    1.700316] KP     init_cred addr: ffffffffa6615b40
+[    1.701203] KP     cred offset: cf8
+[    1.701774] KP     real_cred offset: d00
+[    1.702748] KP     seccomp offset: de8
+[    1.703337] KP     active_mm offset: a80
+[    1.706660] KP struct cred: 
+[    1.708775] KP     full_cap capability: ffffffff
+[    1.710809] KP     cap_effective offset: 40
+[    1.711305] KP     cap_inheritable offset: 30
+[    1.712307] KP     cap_permitted offset: 38
+[    1.712903] KP     cap_bset offset: 48
+[    1.714335] KP     securebits offset: 28
+[    1.716215] KP     uid offset: 8
+[    1.716307] KP     euid offset: 18
+[    1.716831] KP     gid offset: c
+[    1.717303] KP     egid offset: 1c
+[    1.718215] KP     fsuid offset: 20
+[    1.718737] KP     fsgid offset: 24
+[    1.724363] KP     suid offset: 10
+[    1.726215] KP     sgid offset: 14
+[    1.728889] KP     cap_ambient offset: 50
+[    1.729673] KP struct mm_struct: 
+[    1.730364] KP     pgd offset: ffffffff
+[    1.730964] KP resolve_struct done: 0
+[    1.731706] KP bypass_selinux done: 0
+[    1.732633] KP hook copy_process: ffffffffa3f8c3a0, rc: 0
+[    1.733329] KP hook do_exit: ffffffffa3f97140, rc: 0
+[    1.734140] KP task_observer done: 0
+[    1.735287] [+] KP V syscall hook add: nr 76 compat 0, ffffffffa52ce0f0, 0
+[    1.736381] KP supercall_install done: 0
+[    1.737488] KP kstorage_init done: 0
+[    1.738390] KP su config: 0, enable: 0, wrap: 0
+[    1.739158] [+] KP V syscall hook add: nr 59 compat 0, ffffffffa52cdb70, 0
+[    1.740328] KP hook __NR_execve rc: 0
+[    1.740928] [+] KP V syscall hook add: nr 322 compat 0, ffffffffa52cdba0, 0
+[    1.741296] KP hook __NR_execveat rc: 0
+[    1.742435] [+] KP V syscall hook add: nr 11 compat 1, ffffffffa52cdb70, 0
+[    1.743329] KP hook 32 __NR_execve rc: 0
+[    1.743955] [+] KP V syscall hook add: nr 387 compat 1, ffffffffa52cdba0, 0
+[    1.745277] KP hook 32 __NR_execveat rc: 0
+[    1.745905] [+] KP V syscall hook add: nr 262 compat 0, ffffffffa52cded0, 0
+[    1.746303] KP hook __NR3264_fstatat rc: 0
+[    1.746912] [+] KP V syscall hook add: nr 269 compat 0, ffffffffa52cded0, 0
+[    1.747321] KP hook __NR_faccessat rc: 0
+[    1.747926] KP su_compat_init done: 0
+[    1.748931] KP selinux_sepolicy: hooked security_load_policy @ ffffffffa46b6850
+[    1.749371] KP selinux_sepolicy_boot_init: 0
+[    1.750407] [+] KP V syscall hook add: nr 59 compat 0, ffffffffa52c64d0, ffffffffa52c65d0
+[    1.751307] KP hook __NR_execve rc: 0
+[    1.752796] [+] KP V syscall hook add: nr 322 compat 0, ffffffffa52c64d0, ffffffffa52c65d0
+[    1.753300] KP hook __NR_execveat rc: 0
+[    1.754316] KP resolve_pt_regs done: 0
+[    1.787469] KP event: pre-kernel-init
+[    1.791869] [+] KP D loading module: 
+[    1.792215] [+] KP D     name: kpm-hello-demo
+[    1.792522] [+] KP D     version: 1.0.0
+[    1.793536] [+] KP D     license: GPL v2
+[    1.794516] [+] KP D     author: bmax121
+[    1.795410] [+] KP D     description: KernelPatch Module Example
+[    1.797461] [+] KP I alloc module size: 3433
+[    1.798458] [+] KP D final section addresses:
+[    1.799345] [+] KP D     .text ffffffffa52fb5b0 0
+[    1.800323] [+] KP D     .text.hello_init ffffffffa52fb5b0 2c
+[    1.801079] [+] KP D     .text.hello_control0 ffffffffa52fb5e0 5c
+[    1.801275] [+] KP D     .text.hello_exit ffffffffa52fb640 14
+[    1.802274] [+] KP D     .kpm.info ffffffffa52fc5b0 67
+[    1.803303] [+] KP D     .kpm.init ffffffffa52fd5b0 8
+[    1.804050] [+] KP D     .kpm.ctl0 ffffffffa52fd5b8 8
+[    1.804311] [+] KP D     .kpm.exit ffffffffa52fd5c0 8
+[    1.805312] [+] KP D     .rodata.str1.1 ffffffffa52fc617 4c
+[    1.806275] [+] KP D     .symtab ffffffffa52fe5b0 2a0
+[    1.807274] [+] KP D     .strtab ffffffffa52fe8d7 10c
+[    1.808464] [+] KP D resolve symbol printk -> ffffffffa535c308
+[    1.809215] [+] KP D resolve symbol kpver -> ffffffffa535c31c
+[    1.809270] [+] KP D resolve symbol kf_strncat -> ffffffffa535e880
+[    1.810279] [+] KP D resolve symbol compat_copy_to_user -> ffffffffa52d1bf0
+[    1.811673] [+] KP D RELA sec 3/0 type 11 loc ffffffffa52fb5b7 val ffffffffa52fc632
+[    1.813368] [+] KP D RELA sec 3/1 type 2 loc ffffffffa52fb5bf val ffffffffa535c304
+[    1.814332] [+] KP D RELA sec 3/2 type 2 loc ffffffffa52fb5c5 val ffffffffa535c318
+[    1.815265] [+] KP D RELA sec 3/3 type 11 loc ffffffffa52fb5cc val ffffffffa52fc617
+[    1.816265] [+] KP D RELA sec 3/4 type 2 loc ffffffffa52fb5d4 val ffffffffa535c304
+[    1.817345] [+] KP D RELA sec 5/0 type 2 loc ffffffffa52fb61e val ffffffffa535e87c
+[    1.818264] [+] KP D RELA sec 5/1 type 4 loc ffffffffa52fb62e val ffffffffa52d1bec
+[    1.819266] [+] KP D RELA sec 7/0 type 11 loc ffffffffa52fb644 val ffffffffa52fc655
+[    1.820265] [+] KP D RELA sec 7/1 type 2 loc ffffffffa52fb64c val ffffffffa535c304
+[    1.821267] [+] KP D RELA sec 10/0 type 1 loc ffffffffa52fd5b0 val ffffffffa52fb5b0
+[    1.822375] [+] KP D RELA sec 12/0 type 1 loc ffffffffa52fd5b8 val ffffffffa52fb5e0
+[    1.823288] [+] KP D RELA sec 14/0 type 1 loc ffffffffa52fd5c0 val ffffffffa52fb640
+[    1.825474] hello init, event: pre-kernel-init, args: (null)
+[    1.826304] kernelpatch version: d09
+[    1.827352] [+] KP I load_module_ex: [kpm-hello-demo] succeed with [(null)] 
+[    1.828215] KP load kpm: kpm-hello-demo, event: pre-kernel-init, rc: 0
+[    1.923215] smpboot: CPU0: AMD QEMU Virtual CPU version 2.5+ (family: 0xf, model: 0x6b, stepping: 0x1)
+[    1.957557] Performance Events: PMU not available due to virtualization, using software events only.
+[    1.966444] signal: max sigframe size: 1440
+[    1.973549] rcu: Hierarchical SRCU implementation.
+[    1.974351] rcu: 	Max phase no-delay instances is 400.
+[    1.983503] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+[    2.012701] NMI watchdog: Perf NMI watchdog permanently disabled
+[    2.022005] smp: Bringing up secondary CPUs ...
+[    2.043497] smpboot: x86: Booting SMP configuration:
+[    2.044362] .... node  #0, CPUs:      #1
+[    0.041814] calibrate_delay_direct() dropping min bogoMips estimate 4 = 2454910
+[    2.160436] smp: Brought up 1 node, 2 CPUs
+[    2.161463] smpboot: Total of 2 processors activated (10576.70 BogoMIPS)
+[    2.188509] Memory: 1614608K/2096628K available (23281K kernel code, 4946K rwdata, 16652K rodata, 5444K init, 5712K bss, 475680K reserved, 0K cma-reserved)
+[    2.220495] devtmpfs: initialized
+[    2.236215] x86/mm: Memory block size: 128MB
+[    2.283423] posixtimers hash table entries: 1024 (order: 2, 16384 bytes, linear)
+[    2.285707] futex hash table entries: 512 (32768 bytes on 1 NUMA nodes, total 32 KiB, linear).
+[    2.336581] PM: RTC time: 11:06:26, date: 2026-12-15
+[    2.377795] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    2.400215] DMA: preallocated 256 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+[    2.400400] DMA: preallocated 256 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+[    2.403044] audit: initializing netlink subsys (disabled)
+[    2.409663] audit: type=2000 audit(1797332785.741:1): state=initialized audit_enabled=0 res=1
+[    2.426913] thermal_sys: Registered thermal governor 'fair_share'
+[    2.427312] thermal_sys: Registered thermal governor 'bang_bang'
+[    2.428215] thermal_sys: Registered thermal governor 'step_wise'
+[    2.428215] thermal_sys: Registered thermal governor 'user_space'
+[    2.428284] thermal_sys: Registered thermal governor 'power_allocator'
+[    2.431351] cpuidle: using governor ladder
+[    2.433348] cpuidle: using governor menu
+[    2.439868] acpiphp: ACPI Hot Plug PCI Controller Driver version: 0.5
+[    2.453170] PCI: ECAM [mem 0xb0000000-0xbfffffff] (base 0xb0000000) for domain 0000 [bus 00-ff]
+[    2.455418] PCI: ECAM [mem 0xb0000000-0xbfffffff] reserved as E820 entry
+[    2.461338] PCI: Using configuration type 1 for base access
+[    2.464249] mtrr: your CPUs had inconsistent fixed MTRR settings
+[    2.465109] mtrr: your CPUs had inconsistent variable MTRR settings
+[    2.465315] mtrr: your CPUs had inconsistent MTRRdefType settings
+[    2.466297] mtrr: probably your BIOS does not setup all CPUs.
+[    2.467079] mtrr: corrected configuration.
+[    2.479552] kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible.
+[    2.525215] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    2.525382] HugeTLB: 28 KiB vmemmap can be freed for a 2.00 MiB page
+[    2.665215] ACPI: Added _OSI(Module Device)
+[    2.665215] ACPI: Added _OSI(Processor Device)
+[    2.665215] ACPI: Added _OSI(Processor Aggregator Device)
+[    2.862514] ACPI: 1 ACPI AML tables successfully acquired and loaded
+[    2.899421] ACPI: \_SB_: platform _OSC: OS support mask [006e7eff]
+[    2.923181] ACPI: Interpreter enabled
+[    2.927443] ACPI: PM: (supports S0 S3 S4 S5)
+[    2.927588] ACPI: Using PIC for interrupt routing
+[    2.942991] PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+[    2.943277] PCI: Using E820 reservations for host bridge windows
+[    2.953923] ACPI: Enabled 2 GPEs in block 00 to 3F
+[    3.107832] ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
+[    3.109301] acpi PNP0A08:00: _OSC: OS supports [ExtendedConfig ASPM ClockPM Segments MSI EDR HPX-Type3]
+[    3.117112] acpi PNP0A08:00: _OSC: platform does not support [PCIeHotplug LTR DPC]
+[    3.124877] acpi PNP0A08:00: _OSC: OS now controls [SHPCHotplug PME AER PCIeCapability]
+[    3.143099] PCI host bridge to bus 0000:00
+[    3.143625] pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window]
+[    3.143785] pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window]
+[    3.143804] pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000bffff window]
+[    3.143820] pci_bus 0000:00: root bus resource [mem 0x80000000-0xafffffff window]
+[    3.143834] pci_bus 0000:00: root bus resource [mem 0xc0000000-0xfebfffff window]
+[    3.143848] pci_bus 0000:00: root bus resource [mem 0x100000000-0x8ffffffff window]
+[    3.144066] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    3.150575] pci 0000:00:00.0: [8086:29c0] type 00 class 0x060000 conventional PCI endpoint
+[    3.158082] pci 0000:00:01.0: [1234:1111] type 00 class 0x030000 conventional PCI endpoint
+[    3.159215] pci 0000:00:01.0: BAR 0 [mem 0xfd000000-0xfdffffff pref]
+[    3.159215] pci 0000:00:01.0: BAR 2 [mem 0xfebf0000-0xfebf0fff]
+[    3.159258] pci 0000:00:01.0: ROM [mem 0xfebe0000-0xfebeffff pref]
+[    3.161780] pci 0000:00:01.0: Video device with shadowed ROM at [mem 0x000c0000-0x000dffff]
+[    3.164485] pci 0000:00:1f.0: [8086:2918] type 00 class 0x060100 conventional PCI endpoint
+[    3.165199] pci 0000:00:1f.0: quirk: [io  0x0600-0x067f] claimed by ICH6 ACPI/GPIO/TCO
+[    3.168260] pci 0000:00:1f.2: [8086:2922] type 00 class 0x010601 conventional PCI endpoint
+[    3.169215] pci 0000:00:1f.2: BAR 4 [io  0xc040-0xc05f]
+[    3.169215] pci 0000:00:1f.2: BAR 5 [mem 0xfebf1000-0xfebf1fff]
+[    3.172574] pci 0000:00:1f.3: [8086:2930] type 00 class 0x0c0500 conventional PCI endpoint
+[    3.173068] pci 0000:00:1f.3: BAR 4 [io  0x0700-0x073f]
+[    3.183215] ACPI: PCI: Interrupt link LNKA configured for IRQ 10
+[    3.184921] ACPI: PCI: Interrupt link LNKB configured for IRQ 10
+[    3.187202] ACPI: PCI: Interrupt link LNKC configured for IRQ 11
+[    3.189314] ACPI: PCI: Interrupt link LNKD configured for IRQ 11
+[    3.191202] ACPI: PCI: Interrupt link LNKE configured for IRQ 10
+[    3.193215] ACPI: PCI: Interrupt link LNKF configured for IRQ 10
+[    3.195408] ACPI: PCI: Interrupt link LNKG configured for IRQ 11
+[    3.197406] ACPI: PCI: Interrupt link LNKH configured for IRQ 11
+[    3.197806] ACPI: PCI: Interrupt link GSIA configured for IRQ 16
+[    3.198021] ACPI: PCI: Interrupt link GSIB configured for IRQ 17
+[    3.198215] ACPI: PCI: Interrupt link GSIC configured for IRQ 18
+[    3.199724] ACPI: PCI: Interrupt link GSID configured for IRQ 19
+[    3.200262] ACPI: PCI: Interrupt link GSIE configured for IRQ 20
+[    3.201215] ACPI: PCI: Interrupt link GSIF configured for IRQ 21
+[    3.201215] ACPI: PCI: Interrupt link GSIG configured for IRQ 22
+[    3.201215] ACPI: PCI: Interrupt link GSIH configured for IRQ 23
+[    3.211445] iommu: Default domain type: Translated
+[    3.211533] iommu: DMA domain TLB invalidation policy: lazy mode
+[    3.219644] SCSI subsystem initialized
+[    3.223484] ACPI: bus type USB registered
+[    3.224128] usbcore: registered new interface driver usbfs
+[    3.225215] usbcore: registered new interface driver hub
+[    3.225215] usbcore: registered new device driver usb
+[    3.226215] pps_core: LinuxPPS API ver. 1 registered
+[    3.226215] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    3.227325] PTP clock support registered
+[    3.230594] EDAC MC: Ver: 3.0.0
+[    3.250737] NetLabel: Initializing
+[    3.250780] NetLabel:  domain hash size = 128
+[    3.250803] NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
+[    3.252526] NetLabel:  unlabeled traffic allowed by default
+[    3.260953] mctp: management component transport protocol core
+[    3.260992] NET: Registered PF_MCTP protocol family
+[    3.263964] PCI: Using ACPI for IRQ routing
+[    3.272956] e820: register RAM buffer resource [mem 0x0009fc00-0x0009ffff]
+[    3.273204] e820: register RAM buffer resource [mem 0x7ffdf000-0x7fffffff]
+[    3.277215] pci 0000:00:01.0: vgaarb: setting as boot VGA device
+[    3.277215] pci 0000:00:01.0: vgaarb: bridge control possible
+[    3.277215] pci 0000:00:01.0: vgaarb: VGA device added: decodes=io+mem,owns=io+mem,locks=none
+[    3.277301] vgaarb: loaded
+[    3.282366] hpet: 3 channels of 0 reserved for per-cpu timers
+[    3.282772] hpet0: at MMIO 0xfed00000, IRQs 2, 8, 0
+[    3.282922] hpet0: 3 comparators, 64-bit 100.000000 MHz counter
+[    3.293207] clocksource: Switched to clocksource tsc-early
+[    3.306521] VFS: Disk quotas dquot_6.6.0
+[    3.307748] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+[    3.319348] AppArmor: AppArmor Filesystem Enabled
+[    3.320791] acpi PNP0C01:00: Reserved [mem 0xb0000000-0xbfffffff]
+[    3.320951] pnp: PnP ACPI init
+[    3.332420] pnp: PnP ACPI: found 4 devices
+[    3.408182] clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns
+[    3.412290] NET: Registered PF_INET protocol family
+[    3.414510] IP idents hash table entries: 32768 (order: 6, 262144 bytes, linear)
+[    3.427105] BPF: Invalid magic
+[    3.430734] tcp_listen_portaddr_hash hash table entries: 1024 (order: 2, 16384 bytes, linear)
+[    3.430960] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    3.431326] TCP established hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    3.431890] TCP bind hash table entries: 16384 (order: 7, 524288 bytes, linear)
+[    3.432405] TCP: Hash tables configured (established 16384 bind 16384)
+[    3.436064] MPTCP token hash table entries: 2048 (order: 4, 49152 bytes, linear)
+[    3.436922] UDP hash table entries: 1024 (order: 4, 65536 bytes, linear)
+[    3.437375] UDP-Lite hash table entries: 1024 (order: 4, 65536 bytes, linear)
+[    3.441999] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    3.443099] NET: Registered PF_XDP protocol family
+[    3.445001] pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window]
+[    3.445037] pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window]
+[    3.445053] pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000bffff window]
+[    3.445067] pci_bus 0000:00: resource 7 [mem 0x80000000-0xafffffff window]
+[    3.445081] pci_bus 0000:00: resource 8 [mem 0xc0000000-0xfebfffff window]
+[    3.445093] pci_bus 0000:00: resource 9 [mem 0x100000000-0x8ffffffff window]
+[    3.446012] PCI: CLS 0 bytes, default 64
+[    3.452762] sched_ext: Failed to register kfunc sets (-22)
+[    3.456760] Trying to unpack rootfs image as initramfs...
+[    3.461836] Initialise system trusted keyrings
+[    3.467886] Key type blacklist registered
+[    3.470412] workingset: timestamp_bits=36 max_order=19 bucket_order=0
+[    3.479524] Freeing initrd memory: 4K
+[    3.494521] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[    3.501634] fuse: init (API version 7.45)
+[    3.511827] integrity: Platform Keyring initialized
+[    3.512356] integrity: Machine keyring initialized
+[    3.613032] Key type asymmetric registered
+[    3.613259] Asymmetric key parser 'x509' registered
+[    3.614163] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 242)
+[    3.616735] io scheduler mq-deadline registered
+[    3.619775] ledtrig-cpu: registered to indicate activity on CPUs
+[    3.628198] input: Power Button as /devices/platform/LNXPWRBN:00/input/input0
+[    3.630051] ACPI: button: Power Button [PWRF]
+[    3.642364] Serial: 8250/16550 driver, 32 ports, IRQ sharing enabled
+[    3.673660] 00:03: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[    3.740073] Linux agpgart interface v0.103
+[    3.786642] loop: module loaded
+[    3.794519] ACPI: bus type drm_connector registered
+[    3.802124] tun: Universal TUN/TAP device driver, 1.6
+[    3.803400] PPP generic driver version 2.4.2
+[    3.811370] i8042: PNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12
+[    3.817523] serio: i8042 KBD port at 0x60,0x64 irq 1
+[    3.817962] serio: i8042 AUX port at 0x60,0x64 irq 12
+[    3.821930] mousedev: PS/2 mouse device common for all mice
+[    3.827215] rtc_cmos PNP0B00:00: RTC can wake from S4
+[    3.828058] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input1
+[    3.834014] rtc_cmos PNP0B00:00: registered as rtc0
+[    3.835016] rtc_cmos PNP0B00:00: setting system clock to 2026-12-15T11:06:28 UTC (1797332788)
+[    3.837097] rtc_cmos PNP0B00:00: alarms up to one day, y3k, 242 bytes nvram, hpet irqs
+[    3.837923] i2c_dev: i2c /dev entries driver
+[    3.839360] device-mapper: core: CONFIG_IMA_DISABLE_HTABLE is disabled. Duplicate IMA measurements will not be recorded in the IMA log.
+[    3.840008] device-mapper: uevent: version 1.0.3
+[    3.842158] device-mapper: ioctl: 4.50.0-ioctl (2025-04-28) initialised: dm-devel@lists.linux.dev
+[    3.843078] amd_pstate: the _CPC object is not present in SBIOS or ACPI disabled
+[    3.845676] drop_monitor: Initializing network drop monitor service
+[    3.848829] NET: Registered PF_INET6 protocol family
+[    3.864944] Segment Routing with IPv6
+[    3.865325] In-situ OAM (IOAM) with IPv6
+[    3.865414] NET: Registered PF_PACKET protocol family
+[    3.868275] Key type dns_resolver registered
+[    3.874906] IPI shorthand broadcast: enabled
+[    3.916042] sched_clock: Marking stable (3874852091, 40814466)->(4976475025, -1060808468)
+[    3.923995] registered taskstats version 1
+[    3.928824] Loading compiled-in X.509 certificates
+[    3.949885] Loaded X.509 cert 'Build time autogenerated kernel key: 92e0121bd5be41a1f2b1e3f176a1aef31a45f10d'
+[    3.953778] Loaded X.509 cert 'Canonical Ltd. Live Patch Signing 2025 Kmod: d541cef61dc7e793b7eb7e899970a2eef0b5dc8c'
+[    3.957240] Loaded X.509 cert 'Canonical Ltd. Live Patch Signing: 14df34d1a87cf37625abec039ef2bf521249b969'
+[    3.960358] Loaded X.509 cert 'Canonical Ltd. Kernel Module Signing 2025 Kmod: 4627603d2357a2a3f81006370894c221175893e9'
+[    3.963384] Loaded X.509 cert 'Canonical Ltd. Kernel Module Signing: 88f752e560a1e0737e31163a466ad7b70a850c19'
+[    3.964251] blacklist: Loading compiled-in revocation X.509 certificates
+[    3.965286] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing: 61482aa2830d0ab2ad5af10b7250da9033ddcef0'
+[    3.966252] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2017): 242ade75ac4a15e50d50c84b0d45ff3eae707a03'
+[    3.967580] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (ESM 2018): 365188c1d374d6b07c3c8f240f8ef722433d6a8b'
+[    3.967841] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2019): c0746fd6c5da3ae827864651ad66ae47fe24b3e8'
+[    3.968029] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v1): a8d54bbb3825cfb94fa13c9f8a594a195c107b8d'
+[    3.968222] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v2): 4cf046892d6fd3c9a5b03f98d845f90851dc6a8c'
+[    3.968435] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v3): 100437bb6de6e469b581e61cd66bce3ef4ed53af'
+[    3.971403] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (Ubuntu Core 2019): c1d57b8f6b743f23ee41f4f7ee292f06eecadfb9'
+[    4.069868] Demotion targets for Node 0: null
+[    4.070895] error while registering bpf memcontrol kfuncs: -22
+[    4.074113] Key type .fscrypt registered
+[    4.074170] Key type fscrypt-provisioning registered
+[    4.076353] Key type big_key registered
+[    4.091498] Key type encrypted registered
+[    4.091645] AppArmor: AppArmor sha256 policy hashing enabled
+[    4.092419] ima: No TPM chip found, activating TPM-bypass!
+[    4.092645] Loading compiled-in module X.509 certificates
+[    4.095363] Loaded X.509 cert 'Build time autogenerated kernel key: 92e0121bd5be41a1f2b1e3f176a1aef31a45f10d'
+[    4.095485] ima: Allocated hash algorithm: sha256
+[    4.100495] ima: No architecture policies found
+[    4.101950] evm: Initialising EVM extended attributes:
+[    4.102001] evm: security.selinux
+[    4.102048] evm: security.SMACK64
+[    4.102059] evm: security.SMACK64EXEC
+[    4.102068] evm: security.SMACK64TRANSMUTE
+[    4.102075] evm: security.SMACK64MMAP
+[    4.102082] evm: security.apparmor
+[    4.102089] evm: security.ima
+[    4.102096] evm: security.capability
+[    4.102117] evm: HMAC attrs: 0x1
+[    4.108623] PM:   Magic number: 6:395:125
+[    4.109145] acpi device:00: hash matches
+[    4.111235] powernow_k8: Power state transitions not supported
+[    4.112352] hid_bpf: error while setting HID BPF tracing kfuncs: -22
+[    4.112959] RAS: Correctable Errors collector initialized.
+[    4.118008] clk: Disabling unused clocks
+[    4.118417] PM: genpd: Disabling unused power domains
+[    4.143494] Freeing unused decrypted memory: 2028K
+[    4.356516] Freeing unused kernel image (initmem) memory: 5444K
+[    4.358269] CPA  protect    Text NX: 0xffffffffa5200000 - 0xffffffffa5200fff PFN 54200 req 8000000000000163 prevent 8000000000000000
+[    4.358800] CPA  protect    Text NX: 0xffffffffa5201000 - 0xffffffffa5201fff PFN 54201 req 8000000000000163 prevent 8000000000000000
+[    4.358862] CPA  protect    Text NX: 0xffffffffa5202000 - 0xffffffffa5202fff PFN 54202 req 8000000000000163 prevent 8000000000000000
+[    4.358904] CPA  protect    Text NX: 0xffffffffa5203000 - 0xffffffffa5203fff PFN 54203 req 8000000000000163 prevent 8000000000000000
+[    4.358938] CPA  protect    Text NX: 0xffffffffa5204000 - 0xffffffffa5204fff PFN 54204 req 8000000000000163 prevent 8000000000000000
+[    4.358970] CPA  protect    Text NX: 0xffffffffa5205000 - 0xffffffffa5205fff PFN 54205 req 8000000000000163 prevent 8000000000000000
+[    4.359001] CPA  protect    Text NX: 0xffffffffa5206000 - 0xffffffffa5206fff PFN 54206 req 8000000000000163 prevent 8000000000000000
+[    4.359031] CPA  protect    Text NX: 0xffffffffa5207000 - 0xffffffffa5207fff PFN 54207 req 8000000000000163 prevent 8000000000000000
+[    4.359061] CPA  protect    Text NX: 0xffffffffa5208000 - 0xffffffffa5208fff PFN 54208 req 8000000000000163 prevent 8000000000000000
+[    4.359091] CPA  protect    Text NX: 0xffffffffa5209000 - 0xffffffffa5209fff PFN 54209 req 8000000000000163 prevent 8000000000000000
+[    4.359121] CPA  protect    Text NX: 0xffffffffa520a000 - 0xffffffffa520afff PFN 5420a req 8000000000000163 prevent 8000000000000000
+[    4.359151] CPA  protect    Text NX: 0xffffffffa520b000 - 0xffffffffa520bfff PFN 5420b req 8000000000000163 prevent 8000000000000000
+[    4.359181] CPA  protect    Text NX: 0xffffffffa520c000 - 0xffffffffa520cfff PFN 5420c req 8000000000000163 prevent 8000000000000000
+[    4.359211] CPA  protect    Text NX: 0xffffffffa520d000 - 0xffffffffa520dfff PFN 5420d req 8000000000000163 prevent 8000000000000000
+[    4.359241] CPA  protect    Text NX: 0xffffffffa520e000 - 0xffffffffa520efff PFN 5420e req 8000000000000163 prevent 8000000000000000
+[    4.359271] CPA  protect    Text NX: 0xffffffffa520f000 - 0xffffffffa520ffff PFN 5420f req 8000000000000163 prevent 8000000000000000
+[    4.359301] CPA  protect    Text NX: 0xffffffffa5210000 - 0xffffffffa5210fff PFN 54210 req 8000000000000163 prevent 8000000000000000
+[    4.359331] CPA  protect    Text NX: 0xffffffffa5211000 - 0xffffffffa5211fff PFN 54211 req 8000000000000163 prevent 8000000000000000
+[    4.359361] CPA  protect    Text NX: 0xffffffffa5212000 - 0xffffffffa5212fff PFN 54212 req 8000000000000163 prevent 8000000000000000
+[    4.359391] CPA  protect    Text NX: 0xffffffffa5213000 - 0xffffffffa5213fff PFN 54213 req 8000000000000163 prevent 8000000000000000
+[    4.359421] CPA  protect    Text NX: 0xffffffffa5214000 - 0xffffffffa5214fff PFN 54214 req 8000000000000163 prevent 8000000000000000
+[    4.359453] CPA  protect    Text NX: 0xffffffffa5215000 - 0xffffffffa5215fff PFN 54215 req 8000000000000163 prevent 8000000000000000
+[    4.359483] CPA  protect    Text NX: 0xffffffffa5216000 - 0xffffffffa5216fff PFN 54216 req 8000000000000163 prevent 8000000000000000
+[    4.359513] CPA  protect    Text NX: 0xffffffffa5217000 - 0xffffffffa5217fff PFN 54217 req 8000000000000163 prevent 8000000000000000
+[    4.359543] CPA  protect    Text NX: 0xffffffffa5218000 - 0xffffffffa5218fff PFN 54218 req 8000000000000163 prevent 8000000000000000
+[    4.359573] CPA  protect    Text NX: 0xffffffffa5219000 - 0xffffffffa5219fff PFN 54219 req 8000000000000163 prevent 8000000000000000
+[    4.359603] CPA  protect    Text NX: 0xffffffffa521a000 - 0xffffffffa521afff PFN 5421a req 8000000000000163 prevent 8000000000000000
+[    4.359633] CPA  protect    Text NX: 0xffffffffa521b000 - 0xffffffffa521bfff PFN 5421b req 8000000000000163 prevent 8000000000000000
+[    4.359665] CPA  protect    Text NX: 0xffffffffa521c000 - 0xffffffffa521cfff PFN 5421c req 8000000000000163 prevent 8000000000000000
+[    4.359696] CPA  protect    Text NX: 0xffffffffa521d000 - 0xffffffffa521dfff PFN 5421d req 8000000000000163 prevent 8000000000000000
+[    4.359726] CPA  protect    Text NX: 0xffffffffa521e000 - 0xffffffffa521efff PFN 5421e req 8000000000000163 prevent 8000000000000000
+[    4.359756] CPA  protect    Text NX: 0xffffffffa521f000 - 0xffffffffa521ffff PFN 5421f req 8000000000000163 prevent 8000000000000000
+[    4.359786] CPA  protect    Text NX: 0xffffffffa5220000 - 0xffffffffa5220fff PFN 54220 req 8000000000000163 prevent 8000000000000000
+[    4.359816] CPA  protect    Text NX: 0xffffffffa5221000 - 0xffffffffa5221fff PFN 54221 req 8000000000000163 prevent 8000000000000000
+[    4.359846] CPA  protect    Text NX: 0xffffffffa5222000 - 0xffffffffa5222fff PFN 54222 req 8000000000000163 prevent 8000000000000000
+[    4.359902] CPA  protect    Text NX: 0xffffffffa5223000 - 0xffffffffa5223fff PFN 54223 req 8000000000000163 prevent 8000000000000000
+[    4.360349] CPA  protect    Text NX: 0xffffffffa5224000 - 0xffffffffa5224fff PFN 54224 req 8000000000000163 prevent 8000000000000000
+[    4.360409] CPA  protect    Text NX: 0xffffffffa5225000 - 0xffffffffa5225fff PFN 54225 req 8000000000000163 prevent 8000000000000000
+[    4.360446] CPA  protect    Text NX: 0xffffffffa5226000 - 0xffffffffa5226fff PFN 54226 req 8000000000000163 prevent 8000000000000000
+[    4.360479] CPA  protect    Text NX: 0xffffffffa5227000 - 0xffffffffa5227fff PFN 54227 req 8000000000000163 prevent 8000000000000000
+[    4.360511] CPA  protect    Text NX: 0xffffffffa5228000 - 0xffffffffa5228fff PFN 54228 req 8000000000000163 prevent 8000000000000000
+[    4.360542] CPA  protect    Text NX: 0xffffffffa5229000 - 0xffffffffa5229fff PFN 54229 req 8000000000000163 prevent 8000000000000000
+[    4.360573] CPA  protect    Text NX: 0xffffffffa522a000 - 0xffffffffa522afff PFN 5422a req 8000000000000163 prevent 8000000000000000
+[    4.360603] CPA  protect    Text NX: 0xffffffffa522b000 - 0xffffffffa522bfff PFN 5422b req 8000000000000163 prevent 8000000000000000
+[    4.360634] CPA  protect    Text NX: 0xffffffffa522c000 - 0xffffffffa522cfff PFN 5422c req 8000000000000163 prevent 8000000000000000
+[    4.360665] CPA  protect    Text NX: 0xffffffffa522d000 - 0xffffffffa522dfff PFN 5422d req 8000000000000163 prevent 8000000000000000
+[    4.360695] CPA  protect    Text NX: 0xffffffffa522e000 - 0xffffffffa522efff PFN 5422e req 8000000000000163 prevent 8000000000000000
+[    4.360726] CPA  protect    Text NX: 0xffffffffa522f000 - 0xffffffffa522ffff PFN 5422f req 8000000000000163 prevent 8000000000000000
+[    4.360756] CPA  protect    Text NX: 0xffffffffa5230000 - 0xffffffffa5230fff PFN 54230 req 8000000000000163 prevent 8000000000000000
+[    4.360787] CPA  protect    Text NX: 0xffffffffa5231000 - 0xffffffffa5231fff PFN 54231 req 8000000000000163 prevent 8000000000000000
+[    4.360817] CPA  protect    Text NX: 0xffffffffa5232000 - 0xffffffffa5232fff PFN 54232 req 8000000000000163 prevent 8000000000000000
+[    4.360848] CPA  protect    Text NX: 0xffffffffa5233000 - 0xffffffffa5233fff PFN 54233 req 8000000000000163 prevent 8000000000000000
+[    4.360878] CPA  protect    Text NX: 0xffffffffa5234000 - 0xffffffffa5234fff PFN 54234 req 8000000000000163 prevent 8000000000000000
+[    4.360909] CPA  protect    Text NX: 0xffffffffa5235000 - 0xffffffffa5235fff PFN 54235 req 8000000000000163 prevent 8000000000000000
+[    4.360939] CPA  protect    Text NX: 0xffffffffa5236000 - 0xffffffffa5236fff PFN 54236 req 8000000000000163 prevent 8000000000000000
+[    4.360970] CPA  protect    Text NX: 0xffffffffa5237000 - 0xffffffffa5237fff PFN 54237 req 8000000000000163 prevent 8000000000000000
+[    4.361000] CPA  protect    Text NX: 0xffffffffa5238000 - 0xffffffffa5238fff PFN 54238 req 8000000000000163 prevent 8000000000000000
+[    4.361031] CPA  protect    Text NX: 0xffffffffa5239000 - 0xffffffffa5239fff PFN 54239 req 8000000000000163 prevent 8000000000000000
+[    4.361596] CPA  protect    Text NX: 0xffffffffa523a000 - 0xffffffffa523afff PFN 5423a req 8000000000000163 prevent 8000000000000000
+[    4.361655] CPA  protect    Text NX: 0xffffffffa523b000 - 0xffffffffa523bfff PFN 5423b req 8000000000000163 prevent 8000000000000000
+[    4.361696] CPA  protect    Text NX: 0xffffffffa523c000 - 0xffffffffa523cfff PFN 5423c req 8000000000000163 prevent 8000000000000000
+[    4.361734] CPA  protect    Text NX: 0xffffffffa523d000 - 0xffffffffa523dfff PFN 5423d req 8000000000000163 prevent 8000000000000000
+[    4.361771] CPA  protect    Text NX: 0xffffffffa523e000 - 0xffffffffa523efff PFN 5423e req 8000000000000163 prevent 8000000000000000
+[    4.361807] CPA  protect    Text NX: 0xffffffffa523f000 - 0xffffffffa523ffff PFN 5423f req 8000000000000163 prevent 8000000000000000
+[    4.361843] CPA  protect    Text NX: 0xffffffffa5240000 - 0xffffffffa5240fff PFN 54240 req 8000000000000163 prevent 8000000000000000
+[    4.361879] CPA  protect    Text NX: 0xffffffffa5241000 - 0xffffffffa5241fff PFN 54241 req 8000000000000163 prevent 8000000000000000
+[    4.361915] CPA  protect    Text NX: 0xffffffffa5242000 - 0xffffffffa5242fff PFN 54242 req 8000000000000163 prevent 8000000000000000
+[    4.361951] CPA  protect    Text NX: 0xffffffffa5243000 - 0xffffffffa5243fff PFN 54243 req 8000000000000163 prevent 8000000000000000
+[    4.361986] CPA  protect    Text NX: 0xffffffffa5244000 - 0xffffffffa5244fff PFN 54244 req 8000000000000163 prevent 8000000000000000
+[    4.362021] CPA  protect    Text NX: 0xffffffffa5245000 - 0xffffffffa5245fff PFN 54245 req 8000000000000163 prevent 8000000000000000
+[    4.362056] CPA  protect    Text NX: 0xffffffffa5246000 - 0xffffffffa5246fff PFN 54246 req 8000000000000163 prevent 8000000000000000
+[    4.362092] CPA  protect    Text NX: 0xffffffffa5247000 - 0xffffffffa5247fff PFN 54247 req 8000000000000163 prevent 8000000000000000
+[    4.362510] CPA  protect    Text NX: 0xffffffffa5248000 - 0xffffffffa5248fff PFN 54248 req 8000000000000163 prevent 8000000000000000
+[    4.362563] CPA  protect    Text NX: 0xffffffffa5249000 - 0xffffffffa5249fff PFN 54249 req 8000000000000163 prevent 8000000000000000
+[    4.362603] CPA  protect    Text NX: 0xffffffffa524a000 - 0xffffffffa524afff PFN 5424a req 8000000000000163 prevent 8000000000000000
+[    4.362641] CPA  protect    Text NX: 0xffffffffa524b000 - 0xffffffffa524bfff PFN 5424b req 8000000000000163 prevent 8000000000000000
+[    4.362678] CPA  protect    Text NX: 0xffffffffa524c000 - 0xffffffffa524cfff PFN 5424c req 8000000000000163 prevent 8000000000000000
+[    4.362714] CPA  protect    Text NX: 0xffffffffa524d000 - 0xffffffffa524dfff PFN 5424d req 8000000000000163 prevent 8000000000000000
+[    4.362751] CPA  protect    Text NX: 0xffffffffa524e000 - 0xffffffffa524efff PFN 5424e req 8000000000000163 prevent 8000000000000000
+[    4.362787] CPA  protect    Text NX: 0xffffffffa524f000 - 0xffffffffa524ffff PFN 5424f req 8000000000000163 prevent 8000000000000000
+[    4.362823] CPA  protect    Text NX: 0xffffffffa5250000 - 0xffffffffa5250fff PFN 54250 req 8000000000000163 prevent 8000000000000000
+[    4.362858] CPA  protect    Text NX: 0xffffffffa5251000 - 0xffffffffa5251fff PFN 54251 req 8000000000000163 prevent 8000000000000000
+[    4.362894] CPA  protect    Text NX: 0xffffffffa5252000 - 0xffffffffa5252fff PFN 54252 req 8000000000000163 prevent 8000000000000000
+[    4.362930] CPA  protect    Text NX: 0xffffffffa5253000 - 0xffffffffa5253fff PFN 54253 req 8000000000000163 prevent 8000000000000000
+[    4.362966] CPA  protect    Text NX: 0xffffffffa5254000 - 0xffffffffa5254fff PFN 54254 req 8000000000000163 prevent 8000000000000000
+[    4.363001] CPA  protect    Text NX: 0xffffffffa5255000 - 0xffffffffa5255fff PFN 54255 req 8000000000000163 prevent 8000000000000000
+[    4.363037] CPA  protect    Text NX: 0xffffffffa5256000 - 0xffffffffa5256fff PFN 54256 req 8000000000000163 prevent 8000000000000000
+[    4.363072] CPA  protect    Text NX: 0xffffffffa5257000 - 0xffffffffa5257fff PFN 54257 req 8000000000000163 prevent 8000000000000000
+[    4.363112] CPA  protect    Text NX: 0xffffffffa5258000 - 0xffffffffa5258fff PFN 54258 req 8000000000000163 prevent 8000000000000000
+[    4.363149] CPA  protect    Text NX: 0xffffffffa5259000 - 0xffffffffa5259fff PFN 54259 req 8000000000000163 prevent 8000000000000000
+[    4.363409] CPA  protect    Text NX: 0xffffffffa525a000 - 0xffffffffa525afff PFN 5425a req 8000000000000163 prevent 8000000000000000
+[    4.363461] CPA  protect    Text NX: 0xffffffffa525b000 - 0xffffffffa525bfff PFN 5425b req 8000000000000163 prevent 8000000000000000
+[    4.363501] CPA  protect    Text NX: 0xffffffffa525c000 - 0xffffffffa525cfff PFN 5425c req 8000000000000163 prevent 8000000000000000
+[    4.363539] CPA  protect    Text NX: 0xffffffffa525d000 - 0xffffffffa525dfff PFN 5425d req 8000000000000163 prevent 8000000000000000
+[    4.363581] CPA  protect    Text NX: 0xffffffffa525e000 - 0xffffffffa525efff PFN 5425e req 8000000000000163 prevent 8000000000000000
+[    4.363617] CPA  protect    Text NX: 0xffffffffa525f000 - 0xffffffffa525ffff PFN 5425f req 8000000000000163 prevent 8000000000000000
+[    4.363653] CPA  protect    Text NX: 0xffffffffa5260000 - 0xffffffffa5260fff PFN 54260 req 8000000000000163 prevent 8000000000000000
+[    4.363689] CPA  protect    Text NX: 0xffffffffa5261000 - 0xffffffffa5261fff PFN 54261 req 8000000000000163 prevent 8000000000000000
+[    4.363724] CPA  protect    Text NX: 0xffffffffa5262000 - 0xffffffffa5262fff PFN 54262 req 8000000000000163 prevent 8000000000000000
+[    4.363760] CPA  protect    Text NX: 0xffffffffa5263000 - 0xffffffffa5263fff PFN 54263 req 8000000000000163 prevent 8000000000000000
+[    4.363796] CPA  protect    Text NX: 0xffffffffa5264000 - 0xffffffffa5264fff PFN 54264 req 8000000000000163 prevent 8000000000000000
+[    4.363831] CPA  protect    Text NX: 0xffffffffa5265000 - 0xffffffffa5265fff PFN 54265 req 8000000000000163 prevent 8000000000000000
+[    4.363866] CPA  protect    Text NX: 0xffffffffa5266000 - 0xffffffffa5266fff PFN 54266 req 8000000000000163 prevent 8000000000000000
+[    4.363901] CPA  protect    Text NX: 0xffffffffa5267000 - 0xffffffffa5267fff PFN 54267 req 8000000000000163 prevent 8000000000000000
+[    4.363938] CPA  protect    Text NX: 0xffffffffa5268000 - 0xffffffffa5268fff PFN 54268 req 8000000000000163 prevent 8000000000000000
+[    4.363973] CPA  protect    Text NX: 0xffffffffa5269000 - 0xffffffffa5269fff PFN 54269 req 8000000000000163 prevent 8000000000000000
+[    4.364008] CPA  protect    Text NX: 0xffffffffa526a000 - 0xffffffffa526afff PFN 5426a req 8000000000000163 prevent 8000000000000000
+[    4.364043] CPA  protect    Text NX: 0xffffffffa526b000 - 0xffffffffa526bfff PFN 5426b req 8000000000000163 prevent 8000000000000000
+[    4.364078] CPA  protect    Text NX: 0xffffffffa526c000 - 0xffffffffa526cfff PFN 5426c req 8000000000000163 prevent 8000000000000000
+[    4.364113] CPA  protect    Text NX: 0xffffffffa526d000 - 0xffffffffa526dfff PFN 5426d req 8000000000000163 prevent 8000000000000000
+[    4.364148] CPA  protect    Text NX: 0xffffffffa526e000 - 0xffffffffa526efff PFN 5426e req 8000000000000163 prevent 8000000000000000
+[    4.364184] CPA  protect    Text NX: 0xffffffffa526f000 - 0xffffffffa526ffff PFN 5426f req 8000000000000163 prevent 8000000000000000
+[    4.364219] CPA  protect    Text NX: 0xffffffffa5270000 - 0xffffffffa5270fff PFN 54270 req 8000000000000163 prevent 8000000000000000
+[    4.364253] CPA  protect    Text NX: 0xffffffffa5271000 - 0xffffffffa5271fff PFN 54271 req 8000000000000163 prevent 8000000000000000
+[    4.364288] CPA  protect    Text NX: 0xffffffffa5272000 - 0xffffffffa5272fff PFN 54272 req 8000000000000163 prevent 8000000000000000
+[    4.364322] CPA  protect    Text NX: 0xffffffffa5273000 - 0xffffffffa5273fff PFN 54273 req 8000000000000163 prevent 8000000000000000
+[    4.364357] CPA  protect    Text NX: 0xffffffffa5274000 - 0xffffffffa5274fff PFN 54274 req 8000000000000163 prevent 8000000000000000
+[    4.364392] CPA  protect    Text NX: 0xffffffffa5275000 - 0xffffffffa5275fff PFN 54275 req 8000000000000163 prevent 8000000000000000
+[    4.364430] CPA  protect    Text NX: 0xffffffffa5276000 - 0xffffffffa5276fff PFN 54276 req 8000000000000163 prevent 8000000000000000
+[    4.364529] CPA  protect    Text NX: 0xffffffffa5277000 - 0xffffffffa5277fff PFN 54277 req 8000000000000163 prevent 8000000000000000
+[    4.364572] CPA  protect    Text NX: 0xffffffffa5278000 - 0xffffffffa5278fff PFN 54278 req 8000000000000163 prevent 8000000000000000
+[    4.364607] CPA  protect    Text NX: 0xffffffffa5279000 - 0xffffffffa5279fff PFN 54279 req 8000000000000163 prevent 8000000000000000
+[    4.364642] CPA  protect    Text NX: 0xffffffffa527a000 - 0xffffffffa527afff PFN 5427a req 8000000000000163 prevent 8000000000000000
+[    4.364677] CPA  protect    Text NX: 0xffffffffa527b000 - 0xffffffffa527bfff PFN 5427b req 8000000000000163 prevent 8000000000000000
+[    4.364712] CPA  protect    Text NX: 0xffffffffa527c000 - 0xffffffffa527cfff PFN 5427c req 8000000000000163 prevent 8000000000000000
+[    4.364783] CPA  protect    Text NX: 0xffffffffa527d000 - 0xffffffffa527dfff PFN 5427d req 8000000000000163 prevent 8000000000000000
+[    4.364822] CPA  protect    Text NX: 0xffffffffa527e000 - 0xffffffffa527efff PFN 5427e req 8000000000000163 prevent 8000000000000000
+[    4.364858] CPA  protect    Text NX: 0xffffffffa527f000 - 0xffffffffa527ffff PFN 5427f req 8000000000000163 prevent 8000000000000000
+[    4.364893] CPA  protect    Text NX: 0xffffffffa5280000 - 0xffffffffa5280fff PFN 54280 req 8000000000000163 prevent 8000000000000000
+[    4.364928] CPA  protect    Text NX: 0xffffffffa5281000 - 0xffffffffa5281fff PFN 54281 req 8000000000000163 prevent 8000000000000000
+[    4.364964] CPA  protect    Text NX: 0xffffffffa5282000 - 0xffffffffa5282fff PFN 54282 req 8000000000000163 prevent 8000000000000000
+[    4.365038] CPA  protect    Text NX: 0xffffffffa5283000 - 0xffffffffa5283fff PFN 54283 req 8000000000000163 prevent 8000000000000000
+[    4.365080] CPA  protect    Text NX: 0xffffffffa5284000 - 0xffffffffa5284fff PFN 54284 req 8000000000000163 prevent 8000000000000000
+[    4.365112] CPA  protect    Text NX: 0xffffffffa5285000 - 0xffffffffa5285fff PFN 54285 req 8000000000000163 prevent 8000000000000000
+[    4.365143] CPA  protect    Text NX: 0xffffffffa5286000 - 0xffffffffa5286fff PFN 54286 req 8000000000000163 prevent 8000000000000000
+[    4.365175] CPA  protect    Text NX: 0xffffffffa5287000 - 0xffffffffa5287fff PFN 54287 req 8000000000000163 prevent 8000000000000000
+[    4.365206] CPA  protect    Text NX: 0xffffffffa5288000 - 0xffffffffa5288fff PFN 54288 req 8000000000000163 prevent 8000000000000000
+[    4.365236] CPA  protect    Text NX: 0xffffffffa5289000 - 0xffffffffa5289fff PFN 54289 req 8000000000000163 prevent 8000000000000000
+[    4.365267] CPA  protect    Text NX: 0xffffffffa528a000 - 0xffffffffa528afff PFN 5428a req 8000000000000163 prevent 8000000000000000
+[    4.365297] CPA  protect    Text NX: 0xffffffffa528b000 - 0xffffffffa528bfff PFN 5428b req 8000000000000163 prevent 8000000000000000
+[    4.365690] CPA  protect    Text NX: 0xffffffffa528c000 - 0xffffffffa528cfff PFN 5428c req 8000000000000163 prevent 8000000000000000
+[    4.365747] CPA  protect    Text NX: 0xffffffffa528d000 - 0xffffffffa528dfff PFN 5428d req 8000000000000163 prevent 8000000000000000
+[    4.365788] CPA  protect    Text NX: 0xffffffffa528e000 - 0xffffffffa528efff PFN 5428e req 8000000000000163 prevent 8000000000000000
+[    4.365826] CPA  protect    Text NX: 0xffffffffa528f000 - 0xffffffffa528ffff PFN 5428f req 8000000000000163 prevent 8000000000000000
+[    4.365863] CPA  protect    Text NX: 0xffffffffa5290000 - 0xffffffffa5290fff PFN 54290 req 8000000000000163 prevent 8000000000000000
+[    4.365899] CPA  protect    Text NX: 0xffffffffa5291000 - 0xffffffffa5291fff PFN 54291 req 8000000000000163 prevent 8000000000000000
+[    4.365934] CPA  protect    Text NX: 0xffffffffa5292000 - 0xffffffffa5292fff PFN 54292 req 8000000000000163 prevent 8000000000000000
+[    4.365970] CPA  protect    Text NX: 0xffffffffa5293000 - 0xffffffffa5293fff PFN 54293 req 8000000000000163 prevent 8000000000000000
+[    4.366011] CPA  protect    Text NX: 0xffffffffa5294000 - 0xffffffffa5294fff PFN 54294 req 8000000000000163 prevent 8000000000000000
+[    4.366046] CPA  protect    Text NX: 0xffffffffa5295000 - 0xffffffffa5295fff PFN 54295 req 8000000000000163 prevent 8000000000000000
+[    4.366082] CPA  protect    Text NX: 0xffffffffa5296000 - 0xffffffffa5296fff PFN 54296 req 8000000000000163 prevent 8000000000000000
+[    4.366117] CPA  protect    Text NX: 0xffffffffa5297000 - 0xffffffffa5297fff PFN 54297 req 8000000000000163 prevent 8000000000000000
+[    4.366152] CPA  protect    Text NX: 0xffffffffa5298000 - 0xffffffffa5298fff PFN 54298 req 8000000000000163 prevent 8000000000000000
+[    4.366188] CPA  protect    Text NX: 0xffffffffa5299000 - 0xffffffffa5299fff PFN 54299 req 8000000000000163 prevent 8000000000000000
+[    4.366223] CPA  protect    Text NX: 0xffffffffa529a000 - 0xffffffffa529afff PFN 5429a req 8000000000000163 prevent 8000000000000000
+[    4.366258] CPA  protect    Text NX: 0xffffffffa529b000 - 0xffffffffa529bfff PFN 5429b req 8000000000000163 prevent 8000000000000000
+[    4.366293] CPA  protect    Text NX: 0xffffffffa529c000 - 0xffffffffa529cfff PFN 5429c req 8000000000000163 prevent 8000000000000000
+[    4.366327] CPA  protect    Text NX: 0xffffffffa529d000 - 0xffffffffa529dfff PFN 5429d req 8000000000000163 prevent 8000000000000000
+[    4.366488] CPA  protect    Text NX: 0xffffffffa529e000 - 0xffffffffa529efff PFN 5429e req 8000000000000163 prevent 8000000000000000
+[    4.366635] CPA  protect    Text NX: 0xffffffffa529f000 - 0xffffffffa529ffff PFN 5429f req 8000000000000163 prevent 8000000000000000
+[    4.366681] CPA  protect    Text NX: 0xffffffffa52a0000 - 0xffffffffa52a0fff PFN 542a0 req 8000000000000163 prevent 8000000000000000
+[    4.366719] CPA  protect    Text NX: 0xffffffffa52a1000 - 0xffffffffa52a1fff PFN 542a1 req 8000000000000163 prevent 8000000000000000
+[    4.366756] CPA  protect    Text NX: 0xffffffffa52a2000 - 0xffffffffa52a2fff PFN 542a2 req 8000000000000163 prevent 8000000000000000
+[    4.366793] CPA  protect    Text NX: 0xffffffffa52a3000 - 0xffffffffa52a3fff PFN 542a3 req 8000000000000163 prevent 8000000000000000
+[    4.366829] CPA  protect    Text NX: 0xffffffffa52a4000 - 0xffffffffa52a4fff PFN 542a4 req 8000000000000163 prevent 8000000000000000
+[    4.366865] CPA  protect    Text NX: 0xffffffffa52a5000 - 0xffffffffa52a5fff PFN 542a5 req 8000000000000163 prevent 8000000000000000
+[    4.366901] CPA  protect    Text NX: 0xffffffffa52a6000 - 0xffffffffa52a6fff PFN 542a6 req 8000000000000163 prevent 8000000000000000
+[    4.366937] CPA  protect    Text NX: 0xffffffffa52a7000 - 0xffffffffa52a7fff PFN 542a7 req 8000000000000163 prevent 8000000000000000
+[    4.366977] CPA  protect    Text NX: 0xffffffffa52a8000 - 0xffffffffa52a8fff PFN 542a8 req 8000000000000163 prevent 8000000000000000
+[    4.367013] CPA  protect    Text NX: 0xffffffffa52a9000 - 0xffffffffa52a9fff PFN 542a9 req 8000000000000163 prevent 8000000000000000
+[    4.367048] CPA  protect    Text NX: 0xffffffffa52aa000 - 0xffffffffa52aafff PFN 542aa req 8000000000000163 prevent 8000000000000000
+[    4.367084] CPA  protect    Text NX: 0xffffffffa52ab000 - 0xffffffffa52abfff PFN 542ab req 8000000000000163 prevent 8000000000000000
+[    4.367119] CPA  protect    Text NX: 0xffffffffa52ac000 - 0xffffffffa52acfff PFN 542ac req 8000000000000163 prevent 8000000000000000
+[    4.367154] CPA  protect    Text NX: 0xffffffffa52ad000 - 0xffffffffa52adfff PFN 542ad req 8000000000000163 prevent 8000000000000000
+[    4.367190] CPA  protect    Text NX: 0xffffffffa52ae000 - 0xffffffffa52aefff PFN 542ae req 8000000000000163 prevent 8000000000000000
+[    4.367225] CPA  protect    Text NX: 0xffffffffa52af000 - 0xffffffffa52affff PFN 542af req 8000000000000163 prevent 8000000000000000
+[    4.367260] CPA  protect    Text NX: 0xffffffffa52b0000 - 0xffffffffa52b0fff PFN 542b0 req 8000000000000163 prevent 8000000000000000
+[    4.367296] CPA  protect    Text NX: 0xffffffffa52b1000 - 0xffffffffa52b1fff PFN 542b1 req 8000000000000163 prevent 8000000000000000
+[    4.367331] CPA  protect    Text NX: 0xffffffffa52b2000 - 0xffffffffa52b2fff PFN 542b2 req 8000000000000163 prevent 8000000000000000
+[    4.367368] CPA  protect    Text NX: 0xffffffffa52b3000 - 0xffffffffa52b3fff PFN 542b3 req 8000000000000163 prevent 8000000000000000
+[    4.367403] CPA  protect    Text NX: 0xffffffffa52b4000 - 0xffffffffa52b4fff PFN 542b4 req 8000000000000163 prevent 8000000000000000
+[    4.367439] CPA  protect    Text NX: 0xffffffffa52b5000 - 0xffffffffa52b5fff PFN 542b5 req 8000000000000163 prevent 8000000000000000
+[    4.367474] CPA  protect    Text NX: 0xffffffffa52b6000 - 0xffffffffa52b6fff PFN 542b6 req 8000000000000163 prevent 8000000000000000
+[    4.367509] CPA  protect    Text NX: 0xffffffffa52b7000 - 0xffffffffa52b7fff PFN 542b7 req 8000000000000163 prevent 8000000000000000
+[    4.367545] CPA  protect    Text NX: 0xffffffffa52b8000 - 0xffffffffa52b8fff PFN 542b8 req 8000000000000163 prevent 8000000000000000
+[    4.367580] CPA  protect    Text NX: 0xffffffffa52b9000 - 0xffffffffa52b9fff PFN 542b9 req 8000000000000163 prevent 8000000000000000
+[    4.367616] CPA  protect    Text NX: 0xffffffffa52ba000 - 0xffffffffa52bafff PFN 542ba req 8000000000000163 prevent 8000000000000000
+[    4.367651] CPA  protect    Text NX: 0xffffffffa52bb000 - 0xffffffffa52bbfff PFN 542bb req 8000000000000163 prevent 8000000000000000
+[    4.376280] KP payload permissions finalized: code RO, data NX, hook/KPM pools X
+[    4.377484] Write protecting the kernel read-only data: 43008k
+[    4.377579] KP memory setter skip: op range ffffffffa3c00000-ffffffffa6600000, preserve ffffffffa5200000-ffffffffa5400000
+[    4.381634] KP memory setter skip: op range ffffffffa52bd000-ffffffffa7800000, preserve ffffffffa5200000-ffffffffa5400000
+[    4.388348] KP preserved 512 payload pages in init free range ffffffffa52bd000-ffffffffa5400000
+[    4.400054] Freeing unused kernel image (rodata/data gap) memory: 1780K
+[    4.477168] tsc: Refined TSC clocksource calibration: 1991.998 MHz
+[    4.478452] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x396d4e5fc9d, max_idle_ns: 881590756024 ns
+[    4.479669] clocksource: Switched to clocksource tsc
+[    5.239203] ------------[ cut here ]
+** replaying previous printk message **
+[    5.239203] ------------[ cut here ]------------
+[    5.239590] x86/mm: Found insecure W+X mapping at address netlbl_unlhsh_add+0x480/0x520
+[    5.241276] WARNING: arch/x86/mm/dump_pagetables.c:246 at note_page+0x518/0x570, CPU#1: swapper/0/1
+[    5.245964] Modules linked in:
+[    5.248045] CPU: 1 UID: 0 PID: 1 Comm: swapper/0 Tainted: G        W           7.0.0-44-generic #44~24.04.1-Ubuntu PREEMPT(lazy) 
+[    5.250251] Tainted: [W]=WARN
+[    5.250766] Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org 04/01/2014
+[    5.252952] RIP: 0010:note_page+0x518/0x570
+[    5.254328] Code: 8b 83 a8 00 00 00 4c 8b 5d d0 4c 8b 4d c8 44 8b 55 c0 e9 92 fd ff ff 44 89 55 c0 4c 89 4d c8 4c 89 5d d0 48 8d 3d 88 8f b6 02 <67> 48 0f b9 3a 44 8b 55 c0 4c 8b 4d c8 4c 8b 5d d0 e9 9c fb ff ff
+[    5.257512] RSP: 0018:ffffceb58001f998 EFLAGS: 00010286
+[    5.259148] RAX: 00000000000000bc RBX: ffffceb58001fcf8 RCX: 00000000542bc121
+[    5.260663] RDX: 0000000000000101 RSI: ffffffffa5200000 RDI: ffffffffa6ad8740
+[    5.262002] RBP: ffffceb58001f9e0 R08: ffffceb58001fcf8 R09: ffffffffa52bc000
+[    5.263091] R10: 0000000000000004 R11: 0000000000000000 R12: 0000000000000002
+[    5.264177] R13: 0000000000000001 R14: 0000000000000121 R15: 0000000000000000
+[    5.265245] FS:  0000000000000000(0000) GS:ffff8d8b96cdb000(0000) knlGS:0000000000000000
+[    5.266664] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    5.267685] CR2: 0000000000000000 CR3: 0000000055644000 CR4: 00000000000006f0
+[    5.269304] Call Trace:
+[    5.271070]  <TASK>
+[    5.271857]  ? __pfx_effective_prot_pte+0x10/0x10
+[    5.273738]  ? __SCT__tp_func_ata_std_sched_eh+0x8/0x8
+[    5.274585]  ? __SCT__tp_func_ata_std_sched_eh+0x8/0x8
+[    5.275862]  note_page_pte+0x2b/0x50
+[    5.276930]  ptdump_pte_entry+0x3d/0x60
+[    5.277713]  ? __SCT__tp_func_ata_std_sched_eh+0x8/0x8
+[    5.278658]  walk_pte_range_inner+0xbe/0x110
+[    5.279398]  ? netlbl_unlhsh_add+0x480/0x520
+[    5.280156]  walk_pte_range+0xed/0x200
+[    5.280903]  ? netlbl_unlhsh_add+0x480/0x520
+[    5.281715]  walk_pmd_range+0x1bc/0x360
+[    5.282336]  ? __pfx_ptdump_pte_entry+0x10/0x10
+[    5.283303]  walk_pud_range.isra.0+0x149/0x2e0
+[    5.284176]  walk_p4d_range+0x171/0x210
+[    5.284815]  walk_pgd_range+0xd4/0x280
+[    5.285429]  walk_page_range_debug+0x78/0xb0
+[    5.286297]  ptdump_walk_pgd+0x96/0x1f0
+[    5.286926]  ptdump_walk_pgd_level_core+0x177/0x1e0
+[    5.288325]  ? irqentry_exit+0x34/0x640
+[    5.289085]  ? __pfx_note_page_pte+0x10/0x10
+[    5.290120]  ? __pfx_note_page_pmd+0x10/0x10
+[    5.290836]  ? __pfx_note_page_pud+0x10/0x10
+[    5.292161]  ? __pfx_note_page_p4d+0x10/0x10
+[    5.293384]  ? __pfx_note_page_pgd+0x10/0x10
+[    5.294085]  ? __pfx_note_page_flush+0x10/0x10
+[    5.294925]  ? __pfx_effective_prot_pte+0x10/0x10
+[    5.295594]  ? __pfx_effective_prot_pmd+0x10/0x10
+[    5.296475]  ? __pfx_effective_prot_pud+0x10/0x10
+[    5.297216]  ? __pfx_effective_prot_p4d+0x10/0x10
+[    5.298130]  ? __pfx_effective_prot_pgd+0x10/0x10
+[    5.299071]  ? netlbl_unlhsh_add+0x480/0x520
+[    5.299794]  ptdump_walk_pgd_level_checkwx+0x45/0x60
+[    5.300696]  kernel_init+0x72/0x200
+[    5.301501]  ? __pfx_kernel_init+0x10/0x10
+[    5.302357]  ? ret_from_fork+0x1f8/0x2b0
+[    5.302969]  ? __pfx_kernel_init+0x10/0x10
+[    5.303773]  ? ret_from_fork_asm+0x1a/0x30
+[    5.304776]  </TASK>
+[    5.305464] ---[ end trace 0000000000000000 ]---
+[    5.311998] x86/mm: Checked W+X mappings: FAILED, 277 W+X pages found.
+[    5.313298] Run /init as init process
+[    5.390127] KP event: post-kernel-init
+[    6.569206] clocksource: Long readout interval, skipping watchdog check: cs_nsec: 1388981337 wd_nsec: 1388922500
+KPTEST: begin
+[    6.599557] KP supercall copy: current ffff8d8ac1840000, regs ffffceb58001ff48, dst ffffceb58001f508, src 200230
+KPTEST: hello=[    6.602947] [+] KP I hello1158
+0x0000000011581158
+KPTEST: HELLO OK
+[    6.609029] KP supercall copy: current ffff8d8ac1840000, regs ffffceb58001ff48, dst ffffceb58001f538, src 200230
+[    6.610297] [+] KP I commit_common_su: commit_common_su: task=ffff8d8ac1840000 ext=ffffffffa5364648 ok=1 pid=1
+KPTEST: su=0x0000000000000000 uid=[    6.614235] [+] KP I commit_common_su: pid: 1, tgid: 1, to_uid: 1234, sctx: u:r:su:s0, via_hook: 1
+1234 euid=1234
+KPTEST: SU OK
+KPTEST: kpm_load=0x0000000000000000[    6.620974] KP supercall copy: current ffff8d8ac1840000, regs ffffceb58001ff48, dst ffffceb58001f428, src 200230
+ kpm_count=[    6.621305] [+] KP D get_module_nums: 1
+1
+KPTEST: KPM LOAD OK
+KPTEST: DONE
+KPTEST: powering off
+[    6.633024] ACPI: PM: Preparing to enter system sleep state S5
+[    6.638328] reboot: Power down

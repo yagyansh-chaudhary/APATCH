@@ -1,0 +1,24 @@
+CMake Warning (deprecated) at CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+to suppress it.
+
+-- Configuring done (0.2s)
+-- Generating done (0.1s)
+-- Build files have been written to: /c/Users/yash/Desktop/APATCH/porting/build/kptools-msys
+[  3%] Building C object CMakeFiles/kptools.dir/x86_64.c.o
+/c/Users/yash/Desktop/APATCH/KernelPatch/tools/x86_64.c: In function 'is_fentry_call_site':
+/c/Users/yash/Desktop/APATCH/KernelPatch/tools/x86_64.c:123:70: warning: passing argument 3 of 'get_symbol_offset' discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+  123 |     int32_t fentry_offset = get_symbol_offset(kallsym, (char *)flat, fentry_name);
+      |                                                                      ^~~~~~~~~~~
+In file included from /c/Users/yash/Desktop/APATCH/KernelPatch/tools/x86_64.c:21:
+/c/Users/yash/Desktop/APATCH/KernelPatch/tools/kallsym.h:144:57: note: expected 'char *' but argument is of type 'const char *'
+  144 | int get_symbol_offset(kallsym_t *info, char *img, char *symbol);
+      |                                                   ~~~~~~^~~~~~
+[  6%] Linking C executable kptools.exe
+[100%] Built target kptools

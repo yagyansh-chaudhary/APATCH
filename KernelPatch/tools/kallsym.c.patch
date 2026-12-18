@@ -1,0 +1,202 @@
+--- a/tools/kallsym.c
++++ b/tools/kallsym.c
+@@ -235,6 +235,18 @@ static int32_t decode_relative_symbol_offset(kallsym_t *info, const char *entry)
+     int32_t raw = (int32_t)int_unpack((void *)entry, get_offsets_elem_size(info), info->is_be);
+ 
+     if (info->arch == X86_64 && info->has_absolute_percpu) {
+         if (raw >= 0) return raw;
+         return -1 - raw;
+     }
++
++    if (info->arch == X86 && !info->is_64 && info->has_absolute_percpu) {
++        /* 32-bit x86 uses the same absolute percpu encoding as x86_64 */
++        if (raw >= 0) return raw;
++        return -1 - raw;
++    }
++
++    /* 32-bit x86 with relative base */
++    if (info->arch == X86 && !info->is_64 && info->has_relative_base) {
++        return (uint32_t)raw;
++    }
+ 
+     return (uint32_t)raw;
+ }
+@@ -241,6 +253,13 @@ static int try_find_arm64_relo_table(kallsym_t *info, char *img, int32_t imglen)
+ 
+ static int try_find_x86_32_relo_table(kallsym_t *info, char *img, int32_t imglen)
+ {
++    if (!info->try_relo) return 0;
++
++    uint32_t min_va = 0xc0000000;
++    uint32_t max_va = 0xffffffff;
++    uint32_t kernel_va = max_va;
++    int32_t cand = 0;
++    int rela_num = 0;
++    while (cand < imglen - 8) { /* Elf32_Rel is 8 bytes */
++        uint32_t r_offset = uint_unpack(img + cand, 4, info->is_be);
++        uint32_t r_info = uint_unpack(img + cand + 4, 4, info->is_be);
++        uint32_t r_type = r_info & 0xff;
++        if ((r_offset & 0xc0000000) == 0xc0000000 && (r_type == R_386_32 || r_type == R_386_PC32)) {
++            if (!(r_offset & 0xfff) && r_offset >= min_va && r_offset < kernel_va) kernel_va = r_offset;
++            cand += 8;
++            rela_num++;
++        } else if (rela_num && !r_offset && !r_info) {
++            cand += 8;
++            rela_num++;
++        } else {
++            if (rela_num >= ARM64_RELO_MIN_NUM) break;
++            cand += 4;
++            rela_num = 0;
++            kernel_va = max_va;
++        }
++    }
++
++    if (info->kernel_base) {
++        tools_logi("x86_32 relocation kernel_va: 0x%x, try: 0x%llx\n", kernel_va, info->kernel_base);
++        kernel_va = info->kernel_base;
++    }
++    return 0;
++}
++
++static int find_approx_offsets_32(kallsym_t *info, char *img, int32_t imglen)
++{
++    int32_t sym_num = 0;
++    int32_t elem_size = 4; /* 32-bit offsets */
++    uint32_t prev_offset = 0;
++    int32_t cand = 0;
++    int32_t MAX_ZERO_OFFSET_NUM = 10;
++    int32_t zero_offset_num = 0;
++    for (; cand < imglen - KSYM_MIN_NEQ_SYMS * elem_size; cand += elem_size) {
++        int32_t raw_offset = int_unpack(img + cand, elem_size, info->is_be);
++        uint32_t offset = raw_offset < 0 ? (1u << 31) + (uint32_t)(-raw_offset) : (uint32_t)raw_offset;
++        if (!sym_num) {
++            if (!raw_offset) continue;
++            prev_offset = offset;
++            sym_num++;
++            continue;
++        }
++        if (offset == prev_offset) {
++            continue;
++        } else if (offset > prev_offset) {
++            prev_offset = offset;
++            if (sym_num++ >= KSYM_MIN_NEQ_SYMS) break;
++        } else {
++            prev_offset = 0;
++            sym_num = 0;
++        }
++    }
++    if (sym_num < KSYM_MIN_NEQ_SYMS) {
++        tools_logw("find approximate kallsyms_offsets_32 error\n");
++        return -1;
++    }
++    cand -= KSYM_MIN_NEQ_SYMS * elem_size;
++    for (;; cand -= elem_size)
++        if (!int_unpack(img + cand, elem_size, info->is_be)) break;
++    for (;; cand -= elem_size) {
++        if (int_unpack(img + cand, elem_size, info->is_be)) break;
++        if (zero_offset_num++ >= MAX_ZERO_OFFSET_NUM) break;
++    }
++    cand += elem_size;
++    int32_t approx_offset = cand;
++    info->_approx_addresses_or_offsets_offset = approx_offset;
++
++    /* approximate kallsyms_offsets end */
++    prev_offset = 0;
++    for (; cand < imglen; cand += elem_size) {
++        int32_t raw_offset = int_unpack(img + cand, elem_size, info->is_be);
++        uint32_t offset = raw_offset < 0 ? (1u << 31) + (uint32_t)(-raw_offset) : (uint32_t)raw_offset;
++        if (offset < prev_offset) break;
++        prev_offset = offset;
++    }
++    int32_t end = cand;
++    info->_approx_addresses_or_offsets_end = end;
++    info->has_relative_base = 1;
++    int32_t approx_num_syms = (end - approx_offset) / elem_size;
++    info->_approx_addresses_or_offsets_num = approx_num_syms;
++    tools_logi("approximate kallsyms_offsets_32 range: [0x%08x, 0x%08x) count: 0x%08x\n",
++               approx_offset, end, approx_num_syms);
++    return 0;
++}
++
++static int32_t find_approx_addresses_or_offset_32(kallsym_t *info, char *img, int32_t imglen)
++{
++    int32_t ret = 0;
++    /* For 32-bit x86, try kallsyms_offsets (relative base) first */
++    tools_logi("try kallsyms_offsets first for 32-bit x86 relative-base kernel\n");
++    ret = find_approx_offsets_32(info, img, imglen);
++    if (!ret) return 0;
++
++    tools_logi("fallback to kallsyms_addresses scan for 32-bit x86\n");
++    ret = find_approx_addresses(info, img, imglen);
++    return ret;
++}
++
++static int correct_addresses_or_offsets_by_banner_32(kallsym_t *info, char *img, int32_t imglen)
++{
++    int32_t index = 0;
++    info->symbol_banner_idx = -1;
++
++    for (int i = 0; i < info->banner_num; i++) {
++        int32_t target_offset = info->linux_banner_offset[i];
++
++        int32_t elem_size = info->has_relative_base ? 4 : 4;
++        int32_t pos = info->_approx_addresses_or_offsets_offset;
++
++        int32_t end = pos + 4096 + elem_size;
++        for (; pos < end; pos += elem_size) {
++            if (info->has_relative_base) {
++                int32_t raw = (int32_t)int_unpack(img + pos + index * elem_size, elem_size, info->is_be);
++                if ((uint32_t)raw == (uint32_t)target_offset) {
++                    info->has_absolute_percpu = 0;
++                    break;
++                }
++                if (raw < 0 && -1 - raw == target_offset) {
++                    info->has_absolute_percpu = 1;
++                    tools_logi("x86_32 kallsyms uses absolute percpu offsets\n");
++                    break;
++                }
++                continue;
++            } else {
++                uint32_t base = uint_unpack(img + pos, elem_size, info->is_be);
++                uint32_t offset = uint_unpack(img + pos + index * elem_size, elem_size, info->is_be) - base;
++                if (offset == target_offset) break;
++            }
++        }
++        if (pos < end) {
++            info->symbol_banner_idx = i;
++            tools_logi("linux_banner index: %d\n", i);
++            break;
++        }
++    }
++    if (info->symbol_banner_idx < 0) {
++        tools_loge("correct address or offsets error for x86_32\n");
++        return -1;
++    }
++
++    int32_t elem_size = info->has_relative_base ? 4 : 4;
++
++    if (info->has_relative_base) {
++        info->kallsyms_offsets_offset = pos;
++        tools_logi("kallsyms_offsets_32 offset: 0x%08x\n", pos);
++        /* Find relative base for 32-bit */
++        int32_t begin = info->kallsyms_num_syms_offset - 32;
++        if (begin < 0) begin = 0;
++        for (int32_t p = info->kallsyms_num_syms_offset - 8; p >= begin; p -= 4) {
++            uint32_t value = uint_unpack(img + p, 4, info->is_be);
++            if ((value & 0xc0000000) == 0xc0000000) {
++                info->kallsyms_relative_base = value;
++                info->kernel_base = value;
++                tools_logi("kallsyms_relative_base_32 offset: 0x%08x, value: 0x%llx\n", p,
++                           (unsigned long long)value);
++                break;
++            }
++        }
++    } else {
++        info->kallsyms_addresses_offset = pos;
++        tools_logi("kallsyms_addresses_32 offset: 0x%08x\n", pos);
++        info->kernel_base = uint_unpack(img + info->kallsyms_addresses_offset, elem_size, info->is_be);
++        tools_logi("kernel base address: 0x%llx\n", info->kernel_base);
++    }
++
++    return 0;
++}

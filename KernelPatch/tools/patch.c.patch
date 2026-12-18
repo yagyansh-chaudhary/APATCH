@@ -1,0 +1,64 @@
+--- a/tools/patch.c
++++ b/tools/patch.c
+@@ -519,16 +519,78 @@ static int patch_update_x86(const char *kimg_path, const char *kpimg_path, const
+     if (additional && additional[0]) {
+         tools_loge("x86 kpimg additional properties are not supported yet\n");
+         return -1;
+     }
+ 
+     x86_bzimage_t image;
+     if (load_x86_bzimage(kimg_path, &image)) {
+         tools_loge("load x86 bzImage failed\n");
+         return -1;
+     }
+ 
+     char *kpimg = NULL;
+     int kpimg_len = 0;
+     read_file(kpimg_path, &kpimg, &kpimg_len);
+     if (kpimg_len < (int)sizeof(preset_t)) {
+         tools_loge("x86 kpimg is too small\n");
+         free(kpimg);
+         free_x86_bzimage(&image);
+         return -1;
+     }
+ 
+     preset_t *preset = (preset_t *)kpimg;
+     char magic[MAGIC_LEN] = KP_MAGIC;
+     if (memcmp(preset->header.magic, magic, MAGIC_LEN) ||
+         !(preset->header.config_flags & CONFIG_FLAG_X86_64)) {
+         tools_loge("kpimg is not an x86_64 payload\n");
+         free(kpimg);
+         free_x86_bzimage(&image);
+         return -1;
+     }
+ 
+     setup_preset_t *setup = &preset->setup;
+     memset(setup, 0, sizeof(*setup));
+     kallsym_t kallsym = { 0 };
+     int kver = 0;
+     if (!find_linux_banner(&kallsym, image.flat, image.flat_size, &kver)) {
+         setup->kernel_version.major = kallsym.version.major;
+         setup->kernel_version.minor = kallsym.version.minor;
+         setup->kernel_version.patch = kallsym.version.patch;
+     }
+ 
+     if (!root_key) {
+         strncpy((char *)setup->superkey, superkey, SUPER_KEY_LEN - 1);
+     } else if (superkey && superkey[0]) {
+         BYTE digest[SHA256_BLOCK_SIZE];
+         SHA256_CTX ctx;
+         sha256_init(&ctx);
+         sha256_update(&ctx, (const BYTE *)superkey, strnlen(superkey, SUPER_KEY_LEN));
+         sha256_final(&ctx, digest);
+         memcpy(setup->root_superkey, digest, ROOT_SUPER_KEY_HASH_LEN);
+     }
+ 
+     int rc = inject_x86_kpimg(&image, kpimg, kpimg_len);
+     if (!rc) rc = write_x86_bzimage(&image, out_path);
+     if (!rc) tools_logi("x86 patch done: %s\n", out_path);
+ 
+     free(kpimg);
+     free_x86_bzimage(&image);
+     return rc;
+ }
+ 

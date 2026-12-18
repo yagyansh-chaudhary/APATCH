@@ -1,0 +1,6 @@
+/build
+/release/
+/libs/x86_64/libapd.so
+/libs/x86_64/libapjni.so
+/libs/x86_64/libkpatch.so
+/libs/x86/*.so

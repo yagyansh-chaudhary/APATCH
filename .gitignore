@@ -1,0 +1,40 @@
+# Native compiler outputs
+*.o
+*.a
+*.kpm
+KernelPatch/kernel/kpimg
+KernelPatch/kernel/kpimg.elf
+KernelPatch/kernel/kpimg-x86
+KernelPatch/kernel/kpimg-x86.elf
+KernelPatch/kernel/kpimg-x86_32
+KernelPatch/kernel/kpimg-x86_32.elf
+
+# Build systems and downloaded toolchains
+APATCH/.gradle/
+APATCH/app/build/
+APATCH/apd/target/
+KernelPatch/tools/build/
+porting/build/
+porting/toolchain/
+
+# Package/test outputs and local boot images
+*.apk
+*.aab
+*.bzImage
+*.cpio
+*.cpio.gz
+
+# Local machine configuration and credentials
+local.properties
+.env
+.env.*
+.claude/settings.local.json
+*.jks
+*.keystore
+*.p12
+*.pem
+
+# OS/editor temporary files
+.DS_Store
+*~
+*.swp

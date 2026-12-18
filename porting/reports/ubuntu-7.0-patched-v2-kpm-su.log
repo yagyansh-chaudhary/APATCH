@@ -1,0 +1,289 @@
+[    0.000000] KP x86: entry reached (pre-validation)
+[    0.000000] KP x86: preset OK, entering runtime
+[    0.000000] KP KP x86: applied 539 relocations at base ffffffffafebc7f0
+[    0.000000] KP KP x86 stage6: trinity up, kallsyms ffffffffaecf6920 printk ffffffffaec62e30 vsnprintf ffffffffafe8b930
+[    0.000000] KP KP x86: page_offset_base symbol ffffffffb08316a8
+[    0.000000] KP KP x86 stage6: syms up, pcpu gs-offset 0 page_off ffff888000000000 cr3 61a20000
+[    0.000000] KP KP x86 stage6: pa 2e800000 hook extents ffffffffafee1310-ffffffffafef9310
+[    0.000000] KP KP x86: runtime up (kernel 70000, kp d09), kallsyms at ffffffffaecf6920, current off 0
+[    0.000000] KP KP x86: kernel va ffffffffae800000 pa 2e800000, page offset ffff888000000000, rox ffffffffafef9c20-ffffffffaff39c20
+[    0.000000] KP KP x86: predata_init done
+[    0.000000] KP Symbol: ffffffffaff59c50, ffffffffaff5bd50
+[    0.000000] KP export check: printk ffffffffaff5c308, kpver ffffffffaff5c31c
+[    0.000000] KP KP x86: symbol_init done
+[    0.000000] KP sys_call_table addr: ffffffffb0000480
+[    0.000000] KP compat_sys_call_table addr: 0
+[    0.000000] KP syscall config_compat: 0
+[    0.000000] KP syscall has_wrapper: 1
+[    0.000000] [+] KP D panic addr: ffffffffaeb8fa60
+[    0.000000] KP hook panic rc: 0
+[    0.000000] KP event: paging-init
+[    0.000000] KP hook rest_init rc: 0
+[    0.000000] KP hook kernel_init rc: 0
+[    0.000000] KP hook free_init_pages rc: 0, memory setters 0/1/1
+[    0.000000] KP hook set_memory_ro rc: 0
+[    0.000000] KP hook set_memory_nx rc: 0
+[    0.000000] KP hook set_memory_np rc: 0
+[    0.000000] KP hook set_memory_rox rc: 0
+[    0.000000] KP hook set_memory_np_noalias rc: 0
+[    0.000000] KP hook free_kernel_image_pages rc: 0
+[    0.000000] KP payload preserve extent: ffffffffafebc7f0-ffffffffaff6c768
+[    0.000000] KP KP x86: patch done: 0
+[    0.000000] Linux version 7.0.0-44-generic (buildd@lcy02-amd64-109) (x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #44~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Tue Nov 10 20:33:11 UTC 2 (Ubuntu 7.0.0-44.44~24.04.1-generic 7.0.14)
+[    0.000000] Command line: console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 loglevel=7 panic=-1
+[    0.000000] KERNEL supported cpus:
+[    0.000000]   Intel GenuineIntel
+[    0.000000]   AMD AuthenticAMD
+[    0.000000]   Hygon HygonGenuine
+[    0.000000]   Centaur CentaurHauls
+[    0.000000]   zhaoxin   Shanghai  
+[    0.000000] BIOS-provided physical RAM map:
+[    0.000000] BIOS-e820: [mem 0x0000000000000000-0x000000000009fbff]  System RAM
+[    0.000000] BIOS-e820: [mem 0x000000000009fc00-0x000000000009ffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x00000000000a0000-0x00000000000effff]
+[    0.000000] BIOS-e820: [mem 0x00000000000f0000-0x00000000000fffff]  device reserved
+[    0.000000] BIOS-e820: [mem 0x0000000000100000-0x000000007ffdefff]  System RAM
+[    0.000000] BIOS-e820: [mem 0x000000007ffdf000-0x000000007fffffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x0000000080000000-0x00000000afffffff]
+[    0.000000] BIOS-e820: [mem 0x00000000b0000000-0x00000000bfffffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x00000000c0000000-0x00000000fed1bfff]
+[    0.000000] BIOS-e820: [mem 0x00000000fed1c000-0x00000000fed1ffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x00000000fed20000-0x00000000fffbffff]
+[    0.000000] BIOS-e820: [mem 0x00000000fffc0000-0x00000000ffffffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x0000000100000000-0x000000fcffffffff]
+[    0.000000] BIOS-e820: [mem 0x000000fd00000000-0x000000ffffffffff]  device reserved
+[    0.000000] printk: legacy bootconsole [earlyser0] enabled
+[    0.000000] NX (Execute Disable) protection: active
+[    0.000000] APIC: Static calls initialized
+[    0.000000] SMBIOS 2.8 present.
+[    0.000000] DMI: QEMU Standard PC (Q35 + ICH9, 2009), BIOS rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org 04/01/2014
+[    0.000000] DMI: Memory slots populated: 1/1
+[    0.000000] tsc: Fast TSC calibration using PIT
+[    0.000000] tsc: Detected 1992.027 MHz processor
+[    0.045823] AGP: No AGP bridge found
+[    0.047228] last_pfn = 0x7ffdf max_arch_pfn = 0x400000000
+[    0.050482] MTRR map: 4 entries (3 fixed + 1 variable; max 19), built from 8 variable MTRRs
+[    0.052129] x86/PAT: Configuration [0-7]: WB  WC  UC- UC  WB  WP  UC- WT  
+Memory KASLR using RDTSC...
+[    0.144997] found SMP MP-table at [mem 0x000f54c0-0x000f54cf]
+[    0.163087] RAMDISK: [mem 0x7ffcf000-0x7ffcffff]
+[    0.164997] ACPI: Early table checksum verification disabled
+[    0.167136] ACPI: RSDP 0x00000000000F52E0 000014 (v00 BOCHS )
+[    0.168766] ACPI: RSDT 0x000000007FFE238F 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.171946] ACPI: FACP 0x000000007FFE217F 0000F4 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.174980] ACPI: DSDT 0x000000007FFE0040 00213F (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.176089] ACPI: FACS 0x000000007FFE0000 000040
+[    0.176801] ACPI: APIC 0x000000007FFE2273 000080 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.177716] ACPI: HPET 0x000000007FFE22F3 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.178792] ACPI: MCFG 0x000000007FFE232B 00003C (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.179775] ACPI: WAET 0x000000007FFE2367 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.181109] ACPI: Reserving FACP table memory at [mem 0x7ffe217f-0x7ffe2272]
+[    0.181876] ACPI: Reserving DSDT table memory at [mem 0x7ffe0040-0x7ffe217e]
+[    0.182550] ACPI: Reserving FACS table memory at [mem 0x7ffe0000-0x7ffe003f]
+[    0.183193] ACPI: Reserving APIC table memory at [mem 0x7ffe2273-0x7ffe22f2]
+[    0.183827] ACPI: Reserving HPET table memory at [mem 0x7ffe22f3-0x7ffe232a]
+[    0.184473] ACPI: Reserving MCFG table memory at [mem 0x7ffe232b-0x7ffe2366]
+[    0.185107] ACPI: Reserving WAET table memory at [mem 0x7ffe2367-0x7ffe238e]
+[    0.195331] No NUMA configuration found
+[    0.195813] Faking a node at [mem 0x0000000000000000-0x000000007ffdefff]
+[    0.199024] NODE_DATA(0) allocated [mem 0x7ffa4280-0x7ffcefff]
+[    0.206431] ACPI: PM-Timer IO Port: 0x608
+[    0.208313] ACPI: LAPIC_NMI (acpi_id[0xff] dfl dfl lint[0x1])
+[    0.210649] IOAPIC[0]: apic_id 0, version 32, address 0xfec00000, GSI 0-23
+[    0.211713] ACPI: INT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)
+[    0.213375] ACPI: INT_SRC_OVR (bus 0 bus_irq 5 global_irq 5 high level)
+[    0.214171] ACPI: INT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)
+[    0.215158] ACPI: INT_SRC_OVR (bus 0 bus_irq 10 global_irq 10 high level)
+[    0.215806] ACPI: INT_SRC_OVR (bus 0 bus_irq 11 global_irq 11 high level)
+[    0.217167] ACPI: Using ACPI (MADT) for SMP configuration information
+[    0.217926] ACPI: HPET id: 0x8086a201 base: 0xfed00000
+[    0.219743] CPU topo: Max. logical packages:   1
+[    0.220325] CPU topo: Max. logical nodes:      1
+[    0.220820] CPU topo: Num. nodes per package:  1
+[    0.221447] CPU topo: Max. logical dies:       1
+[    0.221934] CPU topo: Max. dies per package:   1
+[    0.222563] CPU topo: Max. threads per core:   1
+[    0.223510] CPU topo: Num. cores per package:     2
+[    0.224040] CPU topo: Num. threads per package:   2
+[    0.224548] CPU topo: Allowing 2 present CPUs plus 0 hotplug CPUs
+[    0.228029] PM: hibernation: Registered nosave memory: [mem 0x00000000-0x00000fff]
+[    0.228865] PM: hibernation: Registered nosave memory: [mem 0x0009f000-0x000fffff]
+[    0.229954] [gap 0xc0000000-0xfed1bfff] available for PCI devices
+[    0.230772] Booting paravirtualized kernel on bare hardware
+[    0.232285] clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1910969940391419 ns
+[    0.242004] Zone ranges:
+[    0.242396]   DMA      [mem 0x0000000000001000-0x0000000000ffffff]
+[    0.243311]   DMA32    [mem 0x0000000001000000-0x000000007ffdefff]
+[    0.243980]   Normal   empty
+[    0.244411]   Device   empty
+[    0.244798] Movable zone start for each node
+[    0.245316] Early memory node ranges
+[    0.245943]   node   0: [mem 0x0000000000001000-0x000000000009efff]
+[    0.247003]   node   0: [mem 0x0000000000100000-0x000000007ffdefff]
+[    0.248188] Initmem setup node 0 [mem 0x0000000000001000-0x000000007ffdefff]
+[    0.252932] On node 0, zone DMA: 1 pages in unavailable ranges
+[    0.254668] On node 0, zone DMA: 97 pages in unavailable ranges
+[    0.322597] On node 0, zone DMA32: 33 pages in unavailable ranges
+[    0.325894] setup_percpu: NR_CPUS:8192 nr_cpumask_bits:2 nr_cpu_ids:2 nr_node_ids:1
+[    0.331091] percpu: Embedded 85 pages/cpu s225280 r8192 d114688 u1048576
+[    0.336721] Kernel command line: console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 loglevel=7 panic=-1
+[    0.342866] printk: log buffer data + meta data: 262144 + 1114112 = 1376256 bytes
+[    0.346542] Dentry cache hash table entries: 262144 (order: 9, 2097152 bytes, linear)
+[    0.348329] Inode-cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+[    0.360086] AGP: Checking aperture...
+[    0.364997] AGP: No AGP bridge found
+[    0.369538] Fallback order for Node 0: 0 
+[    0.371025] Built 1 zonelists, mobility grouping on.  Total pages: 524157
+[    0.372104] Policy zone: DMA32
+[    0.374049] mem auto-init: stack:all(zero), heap alloc:on, heap free:off
+[    0.944790] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=2, Nodes=1
+Poking KASLR using RDTSC...
+[    0.984211] ------------[ cut here ]------------
+[    0.985110] WARNING: arch/x86/kernel/ftrace.c:105 at ftrace_verify_code+0x49/0x90, CPU#0: swapper/0
+[    0.987266] Modules linked in:
+[    0.988883] CPU: 0 UID: 0 PID: 0 Comm: swapper Not tainted 7.0.0-44-generic #44~24.04.1-Ubuntu PREEMPT(undef) 
+[    0.990048] Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org 04/01/2014
+[    0.991846] RIP: 0010:ftrace_verify_code+0x49/0x90
+[    0.992753] Code: 03 48 89 45 f0 31 c0 c7 45 eb 00 00 00 00 c6 45 ef 00 e8 fa df 39 00 48 85 c0 75 40 8b 03 39 45 eb 74 2c 48 89 1d cf 30 24 03 <0f> 0b b8 ea ff ff ff 48 8b 55 f0 65 48 2b 15 7c 8b 0f 03 75 26 48
+[    0.995057] RSP: 0000:ffffffffb1203dd8 EFLAGS: 00010003
+[    0.995787] RAX: 00000000fea68be8 RBX: ffffffffb1cbf648 RCX: 0000000000000000
+[    0.996518] RDX: 0000000000000000 RSI: 0000000000000000 RDI: 0000000000000000
+[    0.997264] RBP: ffffffffb1203df0 R08: 000000000000441f R09: ffff8a62c10d23a0
+[    0.998368] R10: 0000000000000000 R11: 0000000000001000 R12: ffffffffaeb5aa80
+[    0.999526] R13: ffffffffb00068ca R14: 0000000000000cf6 R15: ffff8a62c110cf60
+[    1.000493] FS:  0000000000000000(0000) GS:ffff8a638bfdb000(0000) knlGS:0000000000000000
+[    1.001700] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    1.002334] CR2: ffff8a6322401000 CR3: 0000000061444000 CR4: 00000000000000b0
+[    1.003847] Call Trace:
+[    1.005696]  <TASK>
+[    1.007197]  ftrace_modify_code_direct+0x14/0x70
+[    1.008173]  ftrace_make_nop+0x46/0x90
+[    1.008645]  ftrace_process_locs+0x21a/0x670
+[    1.009318]  ftrace_init+0x58/0x180
+[    1.009786]  start_kernel+0x20e/0x510
+[    1.010223]  x86_64_start_reservations+0x18/0x30
+[    1.010702]  x86_64_start_kernel+0x106/0x150
+[    1.011212]  ? soft_restart_cpu+0x14/0x14
+[    1.011679]  common_startup_64+0x13e/0x141
+[    1.012331]  </TASK>
+[    1.012814] ---[ end trace 0000000000000000 ]---
+[    1.014043] ------------[ ftrace bug ]------------
+[    1.014597] ftrace failed to modify 
+[    1.014658] [<ffffffffaeb5aa80>] free_init_pages+0x0/0x90
+[    1.015875]  actual:   e9:0b:58:36:01
+[    1.016561]  expected: e8:8b:a6:fe:ff
+[    1.017084] Initializing ftrace call sites
+[    1.017538] ftrace record flags: 0
+[    1.017929]  (0)    
+[    1.017929]  expected tramp: ffffffffaeb45130
+[    1.018906] ------------[ cut here ]------------
+[    1.019416] WARNING: kernel/trace/ftrace.c:2269 at ftrace_bug+0x10d/0x2d0, CPU#0: swapper/0
+[    1.020296] Modules linked in:
+[    1.020939] CPU: 0 UID: 0 PID: 0 Comm: swapper Tainted: G        W           7.0.0-44-generic #44~24.04.1-Ubuntu PREEMPT(undef) 
+[    1.022916] Tainted: [W]=WARN
+[    1.023303] Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org 04/01/2014
+[    1.024302] RIP: 0010:ftrace_bug+0x10d/0x2d0
+[    1.024760] Code: 07 00 e8 96 30 f0 ff 41 f6 44 24 0b 08 0f 85 1d 01 00 00 4c 89 e7 e8 a2 fc ff ff 48 c7 c7 c3 0b 7c b0 48 89 c6 e8 73 30 f0 ff <0f> 0b c7 05 cf 8e 96 02 01 00 00 00 c7 05 d5 8e 96 02 00 00 00 00
+[    1.026348] RSP: 0000:ffffffffb1203e10 EFLAGS: 00010046
+[    1.026886] RAX: 0000000000000022 RBX: 00000000ffffffea RCX: 0000000000000000
+[    1.027544] RDX: 0000000000000000 RSI: 0000000000000000 RDI: 0000000000000000
+[    1.028185] RBP: ffffffffb1203e28 R08: 0000000000000000 R09: 0000000000000000
+[    1.028826] R10: 0000000000000000 R11: 0000000000000000 R12: ffff8a62c110cf60
+[    1.029468] R13: ffffffffaeb5aa80 R14: 0000000000000cf6 R15: ffff8a62c110cf60
+[    1.030118] FS:  0000000000000000(0000) GS:ffff8a638bfdb000(0000) knlGS:0000000000000000
+[    1.030841] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    1.031382] CR2: ffff8a6322401000 CR3: 0000000061444000 CR4: 00000000000000b0
+[    1.032025] Call Trace:
+[    1.032294]  <TASK>
+[    1.032596]  ftrace_process_locs+0x235/0x670
+[    1.033103]  ftrace_init+0x58/0x180
+[    1.033501]  start_kernel+0x20e/0x510
+[    1.033920]  x86_64_start_reservations+0x18/0x30
+[    1.034396]  x86_64_start_kernel+0x106/0x150
+[    1.034829]  ? soft_restart_cpu+0x14/0x14
+[    1.035264]  common_startup_64+0x13e/0x141
+[    1.035819]  </TASK>
+[    1.036099] ---[ end trace 0000000000000000 ]---
+[    1.039944] ftrace: allocating 64047 entries in 252 pages
+[    1.040592] ftrace: allocated 252 pages with 6 groups
+[    1.080676] Dynamic Preempt: lazy
+[    1.095488] rcu: Preemptible hierarchical RCU implementation.
+[    1.096260] rcu: 	RCU restricting CPUs from NR_CPUS=8192 to nr_cpu_ids=2.
+[    1.097339] 	Trampoline variant of Tasks RCU enabled.
+[    1.097856] 	Rude variant of Tasks RCU enabled.
+[    1.098312] 	Tracing variant of Tasks RCU enabled.
+[    1.099172] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+[    1.099971] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=2
+[    1.106866] RCU Tasks: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+[    1.107821] RCU Tasks Rude: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+[    1.210691] NR_IRQS: 524544, nr_irqs: 440, preallocated irqs: 16
+[    1.245669] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    1.248775] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+[    1.274262] Console: colour VGA+ 80x25
+[    1.281980] printk: console [ttyS0] enabled
+[    1.281980] printk: console [ttyS0] enabled
+[    1.286561] printk: legacy bootconsole [earlyser0] disabled
+[    1.286561] printk: legacy bootconsole [earlyser0] disabled
+[    1.296575] ACPI: Core revision 20251212
+[    1.320636] clocksource: hpet: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604467 ns
+[    1.441682] APIC: Switch to symmetric I/O mode setup
+[    1.457302] ..TIMER: vector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1
+[    1.481067] ..MP-BIOS bug: 8254 timer not connected to IO-APIC
+[    1.481942] ...trying to set up timer (IRQ0) through the 8259A ...
+[    1.482784] ..... (found apic 0 pin 2) ...
+[    1.503844] ....... failed.
+[    1.504324] ...trying to set up timer as Virtual Wire IRQ...
+[    1.525593] ..... failed.
+[    1.526028] ...trying to set up timer as ExtINT IRQ...
+[    1.689887] ..... failed :
+[    1.690822] ==== Start KernelPatch for Kernel panic ====
+[    1.691668] KP KP x86: applied 539 relocations at base ffffffffafebc7f0
+[    1.692577] KP KP x86 stage6: trinity up, kallsyms ffffffffaecf6920 printk ffffffffaec62e30 vsnprintf ffffffffafe8b930
+[    1.693916] KP KP x86: page_offset_base symbol ffffffffb08316a8
+[    1.694824] KP KP x86 stage6: syms up, pcpu gs-offset 0 page_off ffff888000000000 cr3 61a20000
+[    1.695889] KP KP x86 stage6: pa 2e800000 hook extents ffffffffafee1310-ffffffffafef9310
+[    1.697008] KP KP x86: runtime up (kernel 70000, kp d09), kallsyms at ffffffffaecf6920, current off 0
+[    1.698157] KP KP x86: kernel va ffffffffae800000 pa 2e800000, page offset ffff888000000000, rox ffffffffafef9c20-ffffffffaff39c20
+[    1.699579] KP KP x86: predata_init done
+[    1.700107] KP Symbol: ffffffffaff59c50, ffffffffaff5bd50
+[    1.701040] KP export check: printk ffffffffaff5c308, kpver ffffffffaff5c31c
+[    1.702044] KP KP x86: symbol_init done
+[    1.702590] KP sys_call_table addr: ffffffffb0000480
+[    1.703261] KP compat_sys_call_table addr: 0
+[    1.703849] KP syscall config_compat: 0
+[    1.704385] KP syscall has_wrapper: 1
+[    1.704887] KP hook panic rc: 0
+[    1.705334] KP event: paging-init
+[    1.705800] KP hook rest_init rc: 0
+[    1.706288] KP hook kernel_init rc: 0
+[    1.706790] KP hook free_init_pages rc: 0, memory setters 0/1/1
+[    1.707567] KP hook set_memory_ro rc: 0
+[    1.708102] KP hook set_memory_nx rc: 0
+[    1.708627] KP hook set_memory_np rc: 0
+[    1.709160] KP hook set_memory_rox rc: 0
+[    1.709700] KP hook set_memory_np_noalias rc: 0
+[    1.710324] KP hook free_kernel_image_pages rc: 0
+[    1.710957] KP payload preserve extent: ffffffffafebc7f0-ffffffffaff6c768
+[    1.711906] KP KP x86: patch done: 0
+[    1.712479] ==== End KernelPatch for Kernel panic ====
+[    1.713989] Kernel panic - not syncing: IO-APIC + timer doesn't work!  Boot with apic=debug and send a report.  Then try booting with the 'noapic' option.
+[    1.716227] CPU: 0 UID: 0 PID: 0 Comm: swapper/0 Tainted: G        W           7.0.0-44-generic #44~24.04.1-Ubuntu PREEMPT(lazy) 
+[    1.718004] Tainted: [W]=WARN
+[    1.718472] Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org 04/01/2014
+[    1.720091] Call Trace:
+[    1.720630]  <TASK>
+[    1.721001]  dump_stack_lvl+0x27/0xa0
+[    1.721584]  dump_stack+0x10/0x20
+[    1.722089]  vpanic+0x45e/0x550
+[    1.722609]  panic+0x5f/0x60
+[    1.723224]  ? check_timer+0x54c/0x590
+[    1.723857]  ? setup_IO_APIC+0x2cf/0x380
+[    1.724444]  ? enable_IO_APIC+0x1ab/0x2c0
+[    1.725052]  ? apic_intr_mode_init+0x64/0x110
+[    1.725676]  ? x86_late_time_init+0x2d/0x50
+[    1.726287]  ? start_kernel+0x375/0x510
+[    1.726870]  ? x86_64_start_reservations+0x18/0x30
+[    1.727539]  ? x86_64_start_kernel+0x106/0x150
+[    1.728164]  ? soft_restart_cpu+0x14/0x14
+[    1.728750]  ? common_startup_64+0x13e/0x141
+[    1.729443]  </TASK>

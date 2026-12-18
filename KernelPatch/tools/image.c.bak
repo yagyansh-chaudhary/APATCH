@@ -1,0 +1,71 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/* 
+ * Copyright (C) 2023 bmax121. All Rights Reserved.
+ */
+
+#include "image.h"
+#include "patch.h"
+
+#include <inttypes.h>
+#include <stdio.h>
+#include <string.h>
+
+#include "order.h"
+#include "common.h"
+
+#define EFI_MAGIC_SIG "MZ"
+#define KERNEL_MAGIC "ARM\x64"
+
+typedef struct
+{
+    union _entry
+    {
+        // #ifdef CONFIG_EFI
+        struct _efi
+        {
+            uint8_t mz[4]; // "MZ" signature required by UEFI.
+            uint32_t b_insn; // branch to kernel start, magic
+        } efi;
+        // #else
+        struct _nefi
+        {
+            uint32_t b_insn; // branch to kernel start, magic
+            uint32_t reserved0;
+        } nefi;
+        // #endif
+    } hdr;
+
+    uint64_t kernel_offset; // Image load load_offset from start of RAM, little-endian
+    uint64_t kernel_size_le; // Effective size of kernel image, little-endian
+    uint64_t kernel_flag_le; // Informative flags, little-endian
+
+    uint64_t reserved0;
+    uint64_t reserved1;
+    uint64_t reserved2;
+
+    char magic[4]; // Magic number "ARM\x64"
+
+    union _pe
+    {
+        // #ifdef CONFIG_EFI
+        uint64_t pe_offset; // Offset to the PE header.
+        // #else
+        uint64_t reserved;
+        // #endif
+    } pe;
+
+    uint64_t dtb_offset; // Offset to the device tree blob.
+    uint64_t dtb_size; // Size of the device tree blob.
+    uint64_t acpi_offset; // Offset to the ACPI tables.
+    uint64_t acpi_size; // Size of the ACPI tables.
+    uint64_t load_offset; // Load offset from start of RAM.
+    uint64_t entry_offset; // Entry offset from kernel start.
+    uint64_t _reserved0;
+    uint64_t _reserved1;
+} arm64_pe_header_t;
+
+#define ARM64_PE_MAGIC_OFFSET 0x3c
+#define ARM64_PE_KERNEL_OFFSET_OFFSET 0x40
+#define ARM64_PE_KERNEL_SIZE_OFFSET 0x48
+#define ARM64_PE_KERNEL_FLAG_OFFSET 0x50
+#define ARM64_PE_MAGIC 0x484d5241 // "ARM\x64" little-endian

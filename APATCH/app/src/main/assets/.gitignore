@@ -1,0 +1,4 @@
+kpimg-arm64
+kpimg-x86_32
+*.kpm
+*.ko
