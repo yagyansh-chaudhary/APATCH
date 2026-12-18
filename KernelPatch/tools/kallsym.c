@@ -619,8 +619,18 @@ static int find_markers_internal(kallsym_t *info, char *img, int32_t imglen, int
     return 0;
 }
 
+static int find_markers_x86_32(kallsym_t *info, char *img, int32_t imglen);
+
 static int find_markers(kallsym_t *info, char *img, int32_t imglen)
 {
+    /* A backward decreasing-word scan can include data adjacent to an i386
+     * marker table.  Validate the complete names/marker relationship before
+     * accepting a candidate on this architecture. */
+    if (info->arch == X86 && !info->is_64) {
+        int rc = find_markers_x86_32(info, img, imglen);
+        if (!rc) return 0;
+    }
+
     int32_t elem_size = get_markers_elem_size(info);
     int rc = find_markers_internal(info, img, imglen, elem_size);
     if (rc && elem_size == 8) {
@@ -749,6 +759,157 @@ static int find_names(kallsym_t *info, char *img, int32_t imglen)
     }
 #endif
     return 0;
+}
+
+/* Validate the complete i386 names/marker relationship.  A backward scan can
+ * find a valid-looking prefix followed by unrelated decreasing words, so the
+ * number of markers is derived from the number of decompressed name records,
+ * not from the length of that backward run. */
+static int x86_32_validate_names_and_markers(kallsym_t *info, char *img, int32_t imglen, int32_t *num_out,
+                                             int32_t *marker_num_out)
+{
+    int32_t names = info->kallsyms_names_offset;
+    int32_t markers = info->kallsyms_markers_offset;
+    int32_t marker_num = info->_marker_num;
+
+    if (names < 0 || markers <= names || markers > imglen || marker_num <= 0) return -1;
+    if (imglen < 4 || info->kallsyms_markers_elem_size != 4) return -1;
+
+    int32_t pos = names;
+    int32_t num = 0;
+    while (pos < markers && (uint8_t)img[pos]) {
+        int32_t record = pos;
+        if ((num & 0xff) == 0) {
+            int32_t marker_index = num >> 8;
+            if (marker_index >= marker_num) return -1;
+            int64_t marker_pos = (int64_t)markers + (int64_t)marker_index * 4;
+            if (marker_pos < 0 || marker_pos > (int64_t)imglen - 4) return -1;
+            int64_t marker = int_unpack(img + marker_pos, 4, info->is_be);
+            if (marker != (int64_t)(record - names)) return -1;
+        }
+
+        int32_t len = *(uint8_t *)(img + pos++);
+        if (len > 0x7f) {
+            if (pos >= markers) return -1;
+            len = (len & 0x7f) + (*(uint8_t *)(img + pos++) << 7);
+        }
+        if (!len || len >= KSYM_SYMBOL_LEN || len > markers - pos) return -1;
+        pos += len;
+        if (++num > KSYM_MAX_SYMS) return -1;
+    }
+
+    /* kallsyms_markers is four-byte aligned on i386.  Only the zero padding
+     * between the final name and that alignment is outside the names stream. */
+    if (pos < 0 || pos > markers || markers - pos >= 4) return -1;
+    for (int32_t q = pos; q < markers; q++)
+        if ((uint8_t)img[q]) return -1;
+
+    int32_t actual_marker_num = (num + 255) >> 8;
+    if (num < 1000 || actual_marker_num < KSYM_MIN_MARKER || actual_marker_num > marker_num) return -1;
+
+    *num_out = num;
+    *marker_num_out = actual_marker_num;
+    return 0;
+}
+
+static int x86_32_try_names_candidate(kallsym_t *info, char *img, int32_t imglen, int32_t cand)
+{
+    if (verify_names_candidate(info, img, 4, cand)) return -1;
+
+    int32_t saved_names = info->kallsyms_names_offset;
+    info->kallsyms_names_offset = cand;
+    int32_t num = 0, marker_num = 0;
+    if (x86_32_validate_names_and_markers(info, img, imglen, &num, &marker_num)) {
+        info->kallsyms_names_offset = saved_names;
+        return -1;
+    }
+
+    info->kallsyms_num_syms = num;
+    info->_marker_num = marker_num;
+    tools_logi("kallsyms_names offset: 0x%08x\n", cand);
+    return 0;
+}
+
+static int x86_32_find_names(kallsym_t *info, char *img, int32_t imglen)
+{
+    if (info->_marker_num > KSYM_FIND_NAMES_USED_MARKER) {
+        int32_t last_marker_pos = info->kallsyms_markers_offset + (info->_marker_num - 1) * 4;
+        if (last_marker_pos < 0 || last_marker_pos > imglen - 4) return -1;
+        int32_t last_marker = (int32_t)int_unpack(img + last_marker_pos, 4, info->is_be);
+        int32_t guess = info->kallsyms_markers_offset - last_marker;
+        int32_t guess_start = guess - 0x10000;
+        int32_t guess_end = guess + 0x1000;
+        if (guess_start < 0x4000) guess_start = 0x4000;
+        if (guess_end > info->kallsyms_markers_offset) guess_end = info->kallsyms_markers_offset;
+        for (int32_t cand = guess_start; cand < guess_end; cand++) {
+            if (!x86_32_try_names_candidate(info, img, imglen, cand)) return 0;
+        }
+    }
+
+    for (int32_t cand = 0x4000; cand < info->kallsyms_markers_offset; cand++) {
+        if (!x86_32_try_names_candidate(info, img, imglen, cand)) return 0;
+    }
+    return -1;
+}
+
+static int find_markers_x86_32(kallsym_t *info, char *img, int32_t imglen)
+{
+    const int32_t elem_size = 4;
+    int32_t cand = info->kallsyms_token_table_offset;
+    if (cand <= 0x10000 || cand > imglen - elem_size) return -1;
+
+    info->kallsyms_names_offset = 0;
+    info->kallsyms_num_syms = 0;
+    int64_t last_marker = imglen;
+    int32_t count = 0;
+
+    while (cand > 0x10000) {
+        int64_t marker = int_unpack(img + cand, elem_size, info->is_be);
+        if (last_marker > marker) {
+            count++;
+            if (!marker && count > KSYM_MIN_MARKER) {
+                /* Determine the bounded forward-valid prefix.  It may still
+                 * contain trailing non-marker words; the complete names walk
+                 * below derives and checks the exact marker count. */
+                int32_t valid = 0;
+                int64_t prev = -1;
+                for (int32_t i = 0; i < count; i++) {
+                    int64_t entry_pos = (int64_t)cand + (int64_t)i * elem_size;
+                    if (entry_pos < 0 || entry_pos > (int64_t)imglen - elem_size) break;
+                    int64_t value = int_unpack(img + entry_pos, elem_size, info->is_be);
+                    if (value < 0 || value >= cand || value < prev) break;
+                    prev = value;
+                    valid++;
+                }
+
+                if (valid > KSYM_MIN_MARKER) {
+                    info->kallsyms_markers_offset = cand;
+                    info->_marker_num = valid;
+                    info->kallsyms_markers_elem_size = elem_size;
+                    if (!x86_32_find_names(info, img, imglen)) {
+                        tools_logi("kallsyms_markers range: [0x%08x, 0x%08x), count: 0x%08x\n", cand,
+                                   cand + info->_marker_num * elem_size, info->_marker_num);
+                        return 0;
+                    }
+                }
+
+                info->kallsyms_names_offset = 0;
+                info->kallsyms_num_syms = 0;
+                count = 0;
+                last_marker = imglen;
+                cand -= elem_size;
+                continue;
+            }
+        } else {
+            count = 0;
+            last_marker = imglen;
+        }
+
+        last_marker = marker;
+        cand -= elem_size;
+    }
+
+    return -1;
 }
 
 static int arm64_verify_pid_vnr_window(kallsym_t *info, char *img, int32_t imglen, int32_t offset, int back, int fwd,
@@ -979,6 +1140,8 @@ static int correct_addresses_or_offsets_by_banner(kallsym_t *info, char *img, in
     return 0;
 }
 
+static int correct_addresses_or_offsets_x86_32_no_all(kallsym_t *info, char *img, int32_t imglen);
+
 /* x86_64 (and x86) kernels with CONFIG_KALLSYMS_BASE_RELATIVE lay out the
  * tables contiguously as:
  *   [kallsyms_offsets: num_syms * 4][kallsyms_relative_base: 8]
@@ -989,6 +1152,10 @@ static int correct_addresses_or_offsets_by_banner(kallsym_t *info, char *img, in
  * offsets table (via the approximate scan) before it can verify anything. */
 static int correct_addresses_or_offsets_x86_derived(kallsym_t *info, char *img, int32_t imglen)
 {
+    if (info->arch == X86 && !info->is_64) {
+        int rc = correct_addresses_or_offsets_x86_32_no_all(info, img, imglen);
+        if (!rc) return 0;
+    }
     if (info->arch != X86_64 && info->arch != X86) return -1;
     if (!info->kallsyms_names_offset || !info->kallsyms_markers_offset) return -1;
     if (info->kallsyms_names_offset >= info->kallsyms_markers_offset) return -1;
@@ -1066,6 +1233,105 @@ static int correct_addresses_or_offsets_x86_derived(kallsym_t *info, char *img, 
     info->symbol_banner_idx = 0;
     info->is_kallsysms_all_yes = 1;
     tools_logi("x86 derived kallsyms_offsets: [0x%08x, 0x%08x) num_syms: 0x%08x\n", offsets_start, offsets_end, num);
+    return 0;
+}
+
+static int x86_32_verify_fentry_call(char *img, int32_t imglen, int32_t offset, int32_t fentry_offset)
+{
+    if (imglen < 16 || offset < 0 || offset > imglen - 16 || fentry_offset < 0 || fentry_offset >= imglen) return 0;
+    const uint8_t *code = (const uint8_t *)img + offset;
+
+    /* Debian i386 uses -pg: the function starts with a five-byte call to
+     * __fentry__, followed by push %ebp; mov %esp,%ebp. */
+    if (code[0] != 0xe8 || code[5] != 0x55 || code[6] != 0x89 || code[7] != 0xe5) return 0;
+    int32_t rel = (int32_t)int_unpack(img + offset + 1, 4, 0);
+    int64_t target = (int64_t)offset + 5 + rel;
+    return target == fentry_offset;
+}
+
+/* CONFIG_KALLSYMS_ALL=n removes the data/banner anchors used by the generic
+ * x86 locator.  The standard adjacent offsets/relative-base/count layout is
+ * still present.  Validate it without those anchors: the complete compressed
+ * names stream and every marker, the stored count, the complete monotonic
+ * offsets table, and two independent text symbols whose __fentry__ calls must
+ * resolve exactly. */
+static int correct_addresses_or_offsets_x86_32_no_all(kallsym_t *info, char *img, int32_t imglen)
+{
+    if (info->arch != X86 || info->is_64) return -1;
+
+    int32_t names = info->kallsyms_names_offset;
+    int32_t markers = info->kallsyms_markers_offset;
+    if (names < 8 || markers <= names || markers > imglen) return -1;
+
+    int32_t num = 0, marker_num = 0;
+    if (x86_32_validate_names_and_markers(info, img, imglen, &num, &marker_num)) return -1;
+
+    uint32_t stored_num = (uint32_t)int_unpack(img + names - 4, 4, info->is_be);
+    if (stored_num != (uint32_t)num) return -1;
+    uint32_t relative_base = (uint32_t)uint_unpack(img + names - 8, 4, info->is_be);
+    if (!(relative_base & 0x80000000u) || (relative_base & 0xfffu)) return -1;
+
+    int64_t offsets_end = (int64_t)names - 8;
+    int64_t offsets_start64 = offsets_end - (int64_t)num * 4;
+    if (offsets_start64 < 0x1000 || offsets_end > imglen) return -1;
+    int32_t offsets_start = (int32_t)offsets_start64;
+
+    int32_t pos = names;
+    int32_t index = 0;
+    int32_t banner_idx = -1, start_kernel_idx = -1, lookup_name_idx = -1, fentry_idx = -1;
+    char symbol[KSYM_SYMBOL_LEN] = { 0 };
+    while (pos < markers && (uint8_t)img[pos]) {
+        memset(symbol, 0, sizeof(symbol));
+        if (decompress_symbol_name(info, img, &pos, NULL, symbol)) return -1;
+        if (!strcmp(symbol, "linux_banner")) banner_idx = index;
+        if (!strcmp(symbol, "start_kernel")) start_kernel_idx = index;
+        if (!strcmp(symbol, "kallsyms_lookup_name")) lookup_name_idx = index;
+        if (!strcmp(symbol, "__fentry__")) fentry_idx = index;
+        index++;
+    }
+    if (index != num || banner_idx >= 0 || start_kernel_idx < 0 || lookup_name_idx < 0 || fentry_idx < 0) return -1;
+
+    /* This fallback intentionally handles the common non-absolute-percpu
+     * layout only.  Negative or out-of-image entries reject it rather than
+     * being misinterpreted as flat offsets. */
+    uint32_t prev = 0;
+    for (int32_t i = 0; i < num; i++) {
+        int32_t raw = (int32_t)int_unpack(img + offsets_start + i * 4, 4, info->is_be);
+        if (raw < 0 || (uint32_t)raw >= (uint32_t)imglen || (i && (uint32_t)raw < prev)) return -1;
+        prev = (uint32_t)raw;
+    }
+
+    int32_t start_kernel_offset =
+        (int32_t)int_unpack(img + offsets_start + start_kernel_idx * 4, 4, info->is_be);
+    int32_t lookup_name_offset =
+        (int32_t)int_unpack(img + offsets_start + lookup_name_idx * 4, 4, info->is_be);
+    int32_t fentry_offset = (int32_t)int_unpack(img + offsets_start + fentry_idx * 4, 4, info->is_be);
+    if (!x86_32_verify_fentry_call(img, imglen, start_kernel_offset, fentry_offset) ||
+        !x86_32_verify_fentry_call(img, imglen, lookup_name_offset, fentry_offset)) {
+        tools_logw("x86_32 no-ALL offsets failed __fentry__ disassembly checks\n");
+        return -1;
+    }
+
+    info->has_relative_base = 1;
+    info->has_absolute_percpu = 0;
+    info->kallsyms_num_syms = num;
+    info->kallsyms_num_syms_offset = names - 4;
+    info->kallsyms_offsets_offset = offsets_start;
+    info->_approx_addresses_or_offsets_offset = offsets_start;
+    info->_approx_addresses_or_offsets_end = (int32_t)offsets_end;
+    info->_approx_addresses_or_offsets_num = num;
+    info->_marker_num = marker_num;
+    info->kallsyms_relative_base = relative_base;
+    info->kernel_base = relative_base;
+    info->symbol_banner_idx = -1;
+    info->is_kallsysms_all_yes = 0;
+    info->x86_offsets_bias = 0;
+    info->x86_offsets_indexed = 0;
+
+    tools_logi("x86_32 no-ALL kallsyms_offsets: [0x%08x, 0x%08x), num_syms: 0x%08x, relative_base: 0x%08x\n",
+               offsets_start, (int32_t)offsets_end, num, relative_base);
+    tools_logi("start_kernel offset: 0x%08x, kallsyms_lookup_name offset: 0x%08x\n", start_kernel_offset,
+               lookup_name_offset);
     return 0;
 }
 

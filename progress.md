@@ -111,7 +111,7 @@ All six stage-1 module implementations returned. The clean integrated payload bu
 Additional host blockers that still need integration work:
 
 - `tools/patch.c` currently duplicates i386 kallsyms analysis/fill and has the old unpatch offset assumption; coordinate with `tools/x86_32.c` before editing.
-- Debian i686 uses XZ and `CONFIG_KALLSYMS_ALL=n`; current 32-bit kallsyms marker analysis fails. Need strict false-candidate rejection/fallback and independent symbol verification.
+- ~~Debian i386 kallsyms fails~~ **FIXED and independently verified:** PAE resolves 45,515 and non-PAE 45,166 symbols, including start_kernel/kallsyms_lookup_name with disassembly anchors. See `porting/reports/x86-32-kallsyms-debian.md`. XZ/BCJ repack and large-payload placement remain open.
 - Debian executable LOAD has only a tiny following gap; a safe new/placed segment design is required after kallsyms works. Never use live BSS as a shortcut.
 - i386 repack must preserve the source codec or explicitly reject non-gzip until encoders exist; final suffix word and true stream length must be preserved.
 - Current/cred, SU/sucompat, task lifecycle, PAE/non-PAE paging, payload preservation and Android-specific SELinux behavior remain separate runtime gates.
