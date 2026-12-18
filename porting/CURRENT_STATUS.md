@@ -11,6 +11,28 @@
 
 ---
 
+## 2026-12-18 continuation update
+
+**Read `../progress.md` first for the latest checkpoint.** The supplied Bliss
+6.9.9-zenith kernel now passes fresh QEMU tests for HELLO, SU uid/euid 1234,
+runtime and embedded KPM, KPM control/list/info/missing/unload/reload, repeated
+KASLR boots and SMP2. Patch->unpatch restores the exact original SHA-256, and the
+restored image passes the stock negative control. Evidence:
+`reports/bliss-zenith-v6-acceptance.md` and the v6 logs. This is minimal-Linux-
+initramfs validation, not full Android OS, recovery, or physical-device proof.
+
+Native i386 stage-1 integration builds a recognized static-PIE payload with 671
+relative relocations, no undefined symbols/TEXTREL and complete raw BSS. KPM
+loader, hook, syscall/supercall and userspace ABI implementations are integrated,
+and PAE/non-PAE stock negative controls pass. **No patched i386 runtime pass yet:**
+Debian kallsyms, codec-preserving repack, large-payload placement, current/cred
+and SU-lifecycle work continues in stage 2. Manager x86 packaging stays disabled.
+
+The older Ubuntu-oriented sections below remain useful reference evidence but do
+not supersede this update.
+
+---
+
 ## 1. Verified working
 
 | Area | Current verified result | Evidence |
